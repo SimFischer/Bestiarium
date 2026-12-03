@@ -32,13 +32,13 @@ Der Nebel auf der Weltkarte ist der „Nebel des Vergessens“. Nach der Zuckerd
 
 Das Finale (`js/finale.js`) läuft auf der Weltkarte: Abenddämmerung, ein goldenes Licht folgt dem Fluss von den Bergen zur Küste und löst den Nebel in Funken auf, die Karte zoomt auf die Hütte, Federhain kommt auf der Goldflocke an. Die Animation dauert etwa 20 Sekunden und lässt sich mit „Überspringen“ abkürzen; die anschließenden Dialoge wechseln nur auf Klick. Bei `prefers-reduced-motion` gibt es nur Überblendungen. Im Lehrkraftmodus unter „Federhains Spur“ lässt es sich mit „Finale erneut abspielen“ wiederholen. Bestätigt die Lehrkraft M12 im Lehrkraftmodus, startet das Finale beim Schließen des Lehrkraftmodus.
 
-Bilder (optional, werden bei Fehlen durch beschriftete Platzhalter ersetzt): `assets/story/federhain-goldflocke.png` (Federhain auf der Goldflocke), `assets/story/federhain-fullbody.png` (Dialogporträt), `assets/story/federhain-book.png` (Federhain und Vidi mit dem leuchtenden Buch). Lage der Hütte, Lichtweg und Bildpfade stehen in `finaleConfig` in `js/data.js`.
+Bilder (optional, werden bei Fehlen durch beschriftete Platzhalter ersetzt): `assets/story/federhain-goldflocke.webp` (Federhain auf der Goldflocke), `assets/story/federhain-fullbody.webp` (Dialogporträt), `assets/story/federhain-book.webp` (Federhain und Vidi mit dem leuchtenden Buch). Lage der Hütte, Lichtweg und Bildpfade stehen in `finaleConfig` in `js/data.js`.
 
 ## Heft drucken
 
 Im Lehrkraftmodus im Bereich „Das Buch der unentdeckten Wesen“ öffnet **„Als Heft drucken“** (ab M12, vorher ausgegraut) eine Druckansicht in einem neuen Fenster; derselbe Knopf erscheint am Ende des Finales. Pop-ups für die Seite erlauben.
 
-- Seiten DIN A5 hoch: Umschlag mit Klassenname, Vorwort von Federhain, Inhaltsverzeichnis, dann jedes Wesen als Doppelseite (links Bild und Name, rechts Name, Kürzel und Beschreibung). Die Schrift wird von 12 pt bis höchstens 10 pt verkleinert; reicht das nicht, folgt eine weitere Doppelseite mit Notizlinien links und der Fortsetzung rechts.
+- Seiten DIN A5 hoch: Umschlag mit Klassenname und dem Bild von Federhain auf der Goldflocke, Vorwort von Federhain, Inhaltsverzeichnis, dann jedes Wesen als Doppelseite (links Bild und Name, rechts Name, Kürzel und Beschreibung). Die Schrift wird von 12 pt bis höchstens 10 pt verkleinert; reicht das nicht, folgt eine weitere Doppelseite mit Notizlinien links und der Fortsetzung rechts.
 - Nur sichtbare Einträge in der Reihenfolge der Verwaltung; wahlweise erste oder überarbeitete Fassung (Voreinstellung: überarbeitet, sofern vorhanden).
 - Aufgefüllt auf ein Vielfaches von 4 Seiten mit „Platz für neue Entdeckungen“; die Rückseite trägt das Siegel „Ehrenforscherin / Ehrenforscher des Bestiariums“.
 - Ausgeschossen auf DIN A4 quer (zwei A5-Seiten je Blattseite). **Druckeinstellungen:** Querformat, Ränder „Keine“, Skalierung 100 %, beidseitig, **an der kurzen Kante spiegeln**. Als PDF speichern über den Druckdialog. Danach die Bögen in Druckreihenfolge ineinanderlegen, in der Mitte falten und heften.

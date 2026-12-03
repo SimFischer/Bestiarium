@@ -1,6 +1,7 @@
 import { readCollection } from './collection-store.js';
 import { paginateText } from './text-pages.js';
 import { finaleDialogs } from './progress.js';
+import { finaleConfig } from './data.js';
 
 export const bookletTitle = 'Das Buch der entdeckten Wesen';
 const FONT_SIZES = [12, 11.5, 11, 10.5, 10];
@@ -48,7 +49,7 @@ export function renderBooklet(root, entries, { className = '', version = 'revise
 
   const cover = page('cover');
   const coverImage = el('img');
-  coverImage.src = new URL('assets/bestiary/master-bestiary.png', assetBase).href;
+  coverImage.src = new URL(finaleConfig.images.rider, assetBase).href;
   coverImage.alt = '';
   cover.append(el('p', 'Bestiarium', 'booklet-eyebrow'), el('h1', bookletTitle), coverImage, el('p', className, 'booklet-class'));
 

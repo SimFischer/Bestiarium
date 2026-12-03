@@ -49,6 +49,9 @@ try {
   assert(validateState(old).classes.length === old.classes.length, 'Alter Spielstand lädt nicht');
   checks.push('Alte Spielstände ohne neue Meilensteine laden');
 
+  // Zuerst ohne Bilder: Pfade vorübergehend auf nicht vorhandene Dateien setzen.
+  const realImages = { ...finaleConfig.images };
+  Object.keys(finaleConfig.images).forEach(key => { finaleConfig.images[key] = `assets/story/entwicklung-fehlt-${key}.webp`; });
   // Alle Meilensteine abschließen; nur das Finale ist noch ungesehen. Es startet dann von selbst.
   updateClass(c => {
     c.introCompleted = true;
@@ -63,7 +66,7 @@ try {
   await until(() => finaleDialog()?.open, 'Dialog nach dem Überspringen fehlt');
   const dialog = finaleDialog();
   assert(dialog.querySelector('h2').textContent === 'Professor Federhain', 'Titel „Professor Federhain“ fehlt');
-  assert(dialog.querySelector('.finale-placeholder')?.textContent.includes('federhain-fullbody.png'), 'Kein Platzhalter für fehlendes Bild');
+  assert(dialog.querySelector('.finale-placeholder')?.textContent.includes('entwicklung-fehlt-federhain'), 'Kein Platzhalter für fehlendes Bild');
   for (let i = 0; i < 4; i++) {
     await until(() => dialog.querySelector('.vidi-actions button'), 'Weiter fehlt');
     clickIn(dialog, 'Weiter');
@@ -77,6 +80,19 @@ try {
   assert(activeClass().seenVidiDialogs.includes('finale-federhain'), 'Finale nicht als gesehen gespeichert');
   assert(!document.querySelector('.finale-layer, .finale-caption, .finale-camera'), 'Finale-Ebenen bleiben zurück');
   checks.push('Finale ohne Bilder: Platzhalter, Dialoge auf Klick, Druckknopf, sauberes Ende');
+
+  Object.assign(finaleConfig.images, realImages);
+  finale.start();
+  await until(() => document.querySelector('.finale-controls'), 'Wiederholung startet nicht');
+  await until(() => document.querySelector('.finale-rider img'), 'Reiterbild fehlt');
+  clickIn(document.querySelector('.finale-controls'), 'Überspringen');
+  await until(() => finaleDialog()?.open && finaleDialog().querySelector('.finale-portrait img'), 'Porträt fehlt');
+  assert(!finaleDialog().querySelector('.finale-placeholder'), 'Platzhalter trotz vorhandenem Bild');
+  for (let i = 0; i < 3; i++) { clickIn(finaleDialog(), 'Weiter'); await tick(150); }
+  await until(() => finaleDialog().querySelector('.finale-book-image img'), 'Buchbild fehlt');
+  finaleDialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+  await until(() => !finale.running(), 'Wiederholung endet nicht');
+  checks.push('Finale mit den echten Bildern: Reiter, Porträt und Buch geladen');
 
   document.querySelector('#app-title').click();
   await until(() => document.querySelector('#teacher-dialog').open && document.querySelector('.collection-manager button'), 'Lehrkraftmodus öffnet nicht');

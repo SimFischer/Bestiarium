@@ -85,9 +85,9 @@ export const finaleConfig = {
   hut: { x: 73.3, y: 69 },
   lightPath: [[45, 3], [42.5, 14], [47, 21], [53, 29], [46, 38], [52, 47], [60, 52], [67, 59], [73.3, 69]],
   images: {
-    rider: 'assets/story/federhain-goldflocke.png',
-    federhain: 'assets/story/federhain-fullbody.png',
-    book: 'assets/story/federhain-book.png'
+    rider: 'assets/story/federhain-goldflocke.webp',
+    federhain: 'assets/story/federhain-fullbody.webp',
+    book: 'assets/story/federhain-book.webp'
   }
 };
 export const expeditions = [
