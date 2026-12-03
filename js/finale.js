@@ -152,6 +152,7 @@ export function createFinale({ showMap, leave, printBooklet }) {
         figure.replaceChildren(await step.figure());
         if (step.rain) sparkRain(figure, 26);
         dialog.classList.toggle('finale-book', Boolean(step.rain));
+        dialog.classList.toggle('finale-riding', Boolean(step.riding));
         actions.replaceChildren();
         if (step.last) {
           if (printBooklet) actions.append(button('Buch der entdeckten Wesen als Heft drucken', printBooklet));
@@ -174,8 +175,10 @@ export function createFinale({ showMap, leave, printBooklet }) {
       const { images } = finaleConfig;
       const professor = () => picture(images.federhain, 'Professor Elian Federhain', 'finale-portrait');
       const book = () => picture(images.book, 'Federhain und Vidi mit dem leuchtenden Buch der entdeckten Wesen', 'finale-portrait finale-book-image');
+      const rider = () => picture(images.rider, 'Federhain auf der Goldflocke', 'finale-portrait');
+      // Begrüßung und Bericht von der Goldflocke noch im Sattel, die Ernennung dann stehend.
       await talk([
-        ...finaleDialogs.federhain.map(line => ({ speaker: 'Professor Federhain', text: line, figure: professor })),
+        ...finaleDialogs.federhain.map((line, index) => ({ speaker: 'Professor Federhain', text: line, figure: index < 2 ? rider : professor, riding: index < 2 })),
         { speaker: 'Professor Federhain', text: finaleDialogs.handover, figure: book, rain: true },
         { speaker: 'Vidi', text: finaleDialogs.vidi, figure: book, rain: true, last: true }
       ]);

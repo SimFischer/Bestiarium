@@ -66,7 +66,8 @@ try {
   await until(() => finaleDialog()?.open, 'Dialog nach dem Überspringen fehlt');
   const dialog = finaleDialog();
   assert(dialog.querySelector('h2').textContent === 'Professor Federhain', 'Titel „Professor Federhain“ fehlt');
-  assert(dialog.querySelector('.finale-placeholder')?.textContent.includes('entwicklung-fehlt-federhain'), 'Kein Platzhalter für fehlendes Bild');
+  assert(dialog.querySelector('.finale-placeholder')?.textContent.includes('entwicklung-fehlt-rider'), 'Kein Platzhalter für fehlendes Bild');
+  assert(dialog.classList.contains('finale-riding'), 'Erster Dialog nicht mit der Goldflocke');
   for (let i = 0; i < 4; i++) {
     await until(() => dialog.querySelector('.vidi-actions button'), 'Weiter fehlt');
     clickIn(dialog, 'Weiter');
@@ -88,7 +89,11 @@ try {
   clickIn(document.querySelector('.finale-controls'), 'Überspringen');
   await until(() => finaleDialog()?.open && finaleDialog().querySelector('.finale-portrait img'), 'Porträt fehlt');
   assert(!finaleDialog().querySelector('.finale-placeholder'), 'Platzhalter trotz vorhandenem Bild');
-  for (let i = 0; i < 3; i++) { clickIn(finaleDialog(), 'Weiter'); await tick(150); }
+  assert(finaleDialog().querySelector('img').src.includes('federhain-goldflocke'), 'Erster Dialog zeigt nicht Federhain auf der Goldflocke');
+  clickIn(finaleDialog(), 'Weiter'); await tick(300);
+  assert(finaleDialog().querySelector('img').src.includes('federhain-goldflocke'), 'Zweiter Dialog zeigt nicht die Goldflocke');
+  clickIn(finaleDialog(), 'Weiter'); await until(() => finaleDialog().querySelector('img')?.src.includes('federhain-fullbody'), 'Dritter Dialog zeigt nicht Federhain stehend');
+  clickIn(finaleDialog(), 'Weiter'); await tick(150);
   await until(() => finaleDialog().querySelector('.finale-book-image img'), 'Buchbild fehlt');
   finaleDialog().dispatchEvent(new Event('cancel', { cancelable: true }));
   await until(() => !finale.running(), 'Wiederholung endet nicht');
