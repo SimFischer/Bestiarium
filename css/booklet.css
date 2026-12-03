@@ -1,0 +1,62 @@
+/* Druckansicht „Das Buch der entdeckten Wesen“: A5-Seiten, ausgeschossen auf A4 quer. */
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
+.booklet-controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .8rem 1.2rem; background: #f5e4c5; border-bottom: 2px solid #b78c4f; font-family: system-ui, sans-serif; }
+.booklet-controls p { margin: 0; }
+.booklet-controls > p:first-child { flex-basis: 100%; font-weight: 600; }
+.booklet-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.booklet-controls button { min-height: 40px; padding: .4rem .9rem; border: 1px solid #a17b45; border-radius: 8px; background: #fff7e6; color: #4a3018; font: inherit; cursor: pointer; }
+.booklet-controls button[aria-pressed="true"] { background: #725132; color: #fff2d1; }
+.booklet-sheets { display: grid; justify-content: center; gap: 1.6rem; padding: 1.5rem; }
+.booklet-sheet { position: relative; display: flex; width: 297mm; height: 210mm; background: #fffdf7; box-shadow: 0 6px 20px #0006; }
+.booklet-sheet::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #c9b18a; }
+.booklet-sheet-label { position: absolute; left: 0; bottom: 100%; margin: 0 0 .3rem; color: #f5e4c5; font: .85rem system-ui, sans-serif; }
+.booklet-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+
+/* Genau die halbe A4-Breite (148,5 mm), damit der Falz mittig liegt. */
+.booklet-page { position: relative; display: flex; flex-direction: column; flex: none; width: 148.5mm; height: 210mm; padding: 16mm 15mm 17mm; overflow: hidden; background: #fffdf7; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
+.booklet-page::before { content: ''; position: absolute; inset: 7mm; border: 1.6pt double #9b7442; border-radius: 3mm; pointer-events: none; }
+.booklet-page h1, .booklet-page h2 { margin: 0 0 4mm; color: #5a3a1c; font-weight: 600; text-align: center; }
+.booklet-page h2 { font-size: 16pt; }
+.booklet-number { position: absolute; bottom: 9.5mm; left: 0; right: 0; text-align: center; font-size: 9pt; color: #7a5a35; }
+.booklet-muted { color: #8b7354; font-style: italic; text-align: center; }
+
+.booklet-cover { justify-content: center; align-items: center; text-align: center; background: radial-gradient(ellipse at center, #fff8e6, #f1dcb2); }
+.booklet-cover::before { inset: 6mm; border-width: 3pt; }
+.booklet-cover h1 { font-size: 26pt; line-height: 1.2; }
+.booklet-cover img { width: 92%; max-height: 95mm; margin: 6mm 0; object-fit: contain; }
+.booklet-eyebrow { margin: 0 0 3mm; letter-spacing: .3em; text-transform: uppercase; font-size: 10pt; color: #8b6a3e; }
+.booklet-class { margin: 0; font-size: 15pt; }
+
+.booklet-foreword p { font-size: 12pt; line-height: 1.6; }
+.booklet-signature { margin-top: 10mm; text-align: right; font-style: italic; font-size: 13pt; }
+
+.booklet-toc ol { margin: 0; padding: 0; list-style: none; font-size: 11.5pt; line-height: 1.5; }
+.booklet-toc li { display: flex; gap: 2mm; }
+.booklet-toc li span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.booklet-toc li::after { content: ''; order: 1; flex: 1; border-bottom: 1pt dotted #b39a74; margin-bottom: 1.4mm; }
+.booklet-page-ref { order: 2; }
+
+.booklet-picture { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; margin-bottom: 5mm; }
+.booklet-picture img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.booklet-empty { flex: none; height: 82mm; border: 1pt dashed #b39a74; border-radius: 3mm; }
+.booklet-art h2 { margin: 0; }
+.booklet-credit { margin: -2mm 0 4mm; text-align: center; font-style: italic; font-size: 10pt; color: #7a5a35; }
+.booklet-text { flex: 1; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: 12pt; }
+
+.booklet-lines { flex: 1; min-height: 0; background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / var(--lines) - .6pt), #c9b18a calc(100% / var(--lines) - .6pt) calc(100% / var(--lines))); }
+.booklet-blank .booklet-lines { flex: 1; }
+
+.booklet-back { justify-content: center; align-items: center; }
+.booklet-seal { width: 78mm; padding: 9mm 7mm; border: 2pt solid #9b7442; border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 10pt; background: radial-gradient(circle, #fff8e6, #f1dcb2); }
+.booklet-seal p { margin: 0 0 3mm; }
+
+@media print {
+  body.booklet-window { background: none; }
+  .booklet-controls, .booklet-sheet-label { display: none; }
+  .booklet-sheets { display: block; padding: 0; }
+  .booklet-sheet { box-shadow: none; break-after: page; page-break-after: always; }
+  .booklet-sheet::after { display: none; }
+  .booklet-sheet:last-child { break-after: auto; page-break-after: auto; }
+}

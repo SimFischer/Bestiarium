@@ -74,8 +74,22 @@ export const regions = [
   { id: 'plant', name: 'Pflanzenregion', unlocked: false, x: 35, y: 52, width: 34, height: 39,
     vidiDialog: 'region-plant' },
   { id: 'volcano', name: 'Vulkanregion', unlocked: false, x: 2, y: 3, width: 23, height: 16,
-    vidiDialog: 'region-volcano' }
+    vidiDialog: 'region-volcano' },
+  { id: 'north', name: 'Schneeberge', unlocked: false, x: 27, y: 0, width: 62, height: 18,
+    vidiDialog: 'region-north' },
+  { id: 'coast', name: 'Küste', unlocked: false, x: 69, y: 20, width: 31, height: 76,
+    vidiDialog: 'region-coast' }
 ];
+// Finale: Lage der Hütte am Steg und Weg des goldenen Lichts vom Gipfel den Fluss entlang (in % der Karte).
+export const finaleConfig = {
+  hut: { x: 73.3, y: 69 },
+  lightPath: [[45, 3], [42.5, 14], [47, 21], [53, 29], [46, 38], [52, 47], [60, 52], [67, 59], [73.3, 69]],
+  images: {
+    rider: 'assets/story/federhain-goldflocke.png',
+    federhain: 'assets/story/federhain-fullbody.png',
+    book: 'assets/story/federhain-book.png'
+  }
+};
 export const expeditions = [
   { id: 'forest-observation', regionId: 'forest', title: 'Beobachtung im Wald', creatureId: 'wild-boar', animationType: 'walk',
     background: 'forest-expedition-background.png',
@@ -116,7 +130,8 @@ export const expeditions = [
 }));
 export const features = [
   { id: 'generator', name: 'Tierwesen-Generator', description: 'Mischt Eigenschaften für neue Tierwesen. Zeichnet und beschreibt sie anschließend auf Papier.' },
-  { id: 'classBestiary', name: 'Klassen-Bestiarium' }
+  { id: 'classBestiary', name: 'Klassen-Bestiarium' },
+  { id: 'classBooklet', name: 'Heft „Das Buch der entdeckten Wesen“' }
 ];
 export const hotspots = [
   { id: 'bestiary', name: 'Bestiarium', x: 27, y: 55, width: 48, height: 29 },

@@ -1,11 +1,11 @@
 import { roomPhases, animals, regions, expeditions, features } from './data.js';
 import { bookUnlocked, setBookUnlocked, setClassUnlock, setMilestone, getState, activeClass, updateClass, selectClass, addClass, renameClass, deleteClass, resetClass, importState, exportState, validateState, getStorageWarning } from './state.js';
 
-import { milestones, federhainClues, storyStage } from './progress.js';
+import { milestones, federhainClues, storyStage, finaleMilestone } from './progress.js';
 import { initTeacherGuide } from './teacher-guide.js';
 import { renderCollectionTeacher } from './collection-teacher.js';
 
-export function initTeacher(notify, replayIntro, replayStory) {
+export function initTeacher(notify, replayIntro, replayStory, { replayFinale, printBooklet } = {}) {
   const dialog = document.querySelector('#teacher-dialog');
   const content = document.querySelector('#teacher-content');
   const openGuide = initTeacherGuide(dialog);
@@ -51,7 +51,7 @@ export function initTeacher(notify, replayIntro, replayStory) {
     button(help, 'Hilfe & Stundenverlauf', openGuide);
     help.append(element('p', 'Neu dabei? Kurz erklärt, Spickzettel, Unterrichtsbausteine und Hilfe bei Problemen.', 'muted'));
     content.append(help);
-    void renderCollectionTeacher(content, classroom.id, editId);
+    void renderCollectionTeacher(content, classroom.id, editId, { enabled: classroom.unlockedFeatures.includes('classBooklet'), open: printBooklet });
     const progress = section('Unterrichtsfortschritt');
     progress.classList.add('milestone-section');
     progress.append(element('p', 'Die Lehrkraft erklärt den Unterrichtsschritt für abgeschlossen. Die App schaltet die passenden Seiten und Forschungsgebiete frei.', 'muted'));
@@ -78,8 +78,9 @@ export function initTeacher(notify, replayIntro, replayStory) {
       clues.append(item);
     });
     const next = federhainClues.find(clue => !classroom.discoveredFederhainClues.includes(clue.id));
-    story.append(clues, element('p', next ? `Nächster noch verborgener Hinweis: ${next.title}` : 'Alle vier Hinweise sind entdeckt. Federhains Verbleib bleibt offen.', 'muted'));
+    story.append(clues, element('p', next ? `Nächster noch verborgener Hinweis: ${next.title}` : 'Federhain ist zurück!', 'muted'));
     if (current) button(story, 'Storyhinweis erneut zeigen', () => { dialog.close(); replayStory(current.dialogId); });
+    if (replayFinale && classroom.completedMilestones.includes(finaleMilestone)) button(story, 'Finale erneut abspielen', () => { dialog.close(); replayFinale(); });
     const manual = element('details', '', 'manual-controls');
     manual.open = manualOpen;
     manual.append(element('summary', 'Manuelle Steuerung'));

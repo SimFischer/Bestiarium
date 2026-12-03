@@ -22,6 +22,27 @@ Das Buch ist oben in der Navigation schon während des Einstiegs erreichbar, una
 
 Die Verwaltung erlaubt Sichtbarkeit, Reihenfolge und bestätigtes Löschen einzelner Werke oder der Sammlung der aktiven Klasse. Die Schüleransicht zeigt ausschließlich sichtbare Werke, ohne Uploads oder Anmeldung.
 
+## Finale „Federhain wird gefunden“
+
+Der Nebel auf der Weltkarte ist der „Nebel des Vergessens“. Nach der Zuckerdornechse und den eigenen Tierwesen folgen drei Meilensteine (M10–M12), die jeweils an der Station über Vidi oder im Lehrkraftmodus bestätigt werden:
+
+- **M10 Goldflocke dokumentiert:** Die neue Region **Schneeberge** (oben auf der Karte) wird frei, Hinweis „Spuren im Schnee“.
+- **M11 Muschelfuchs dokumentiert (Klassenarbeit):** Die neue Region **Küste** mit der Hütte am Steg wird frei, Hinweis „Licht an der Küste“.
+- **M12 Federhain gefunden:** Startet das Finale und schaltet das Heft frei. Ab jetzt heißt die Sammlung in der Schüleransicht „Das Buch der entdeckten Wesen“.
+
+Das Finale (`js/finale.js`) läuft auf der Weltkarte: Abenddämmerung, ein goldenes Licht folgt dem Fluss von den Bergen zur Küste und löst den Nebel in Funken auf, die Karte zoomt auf die Hütte, Federhain kommt auf der Goldflocke an. Die Animation dauert etwa 20 Sekunden und lässt sich mit „Überspringen“ abkürzen; die anschließenden Dialoge wechseln nur auf Klick. Bei `prefers-reduced-motion` gibt es nur Überblendungen. Im Lehrkraftmodus unter „Federhains Spur“ lässt es sich mit „Finale erneut abspielen“ wiederholen. Bestätigt die Lehrkraft M12 im Lehrkraftmodus, startet das Finale beim Schließen des Lehrkraftmodus.
+
+Bilder (optional, werden bei Fehlen durch beschriftete Platzhalter ersetzt): `assets/story/federhain-goldflocke.png` (Federhain auf der Goldflocke), `assets/story/federhain-fullbody.png` (Dialogporträt), `assets/story/federhain-book.png` (Federhain und Vidi mit dem leuchtenden Buch). Lage der Hütte, Lichtweg und Bildpfade stehen in `finaleConfig` in `js/data.js`.
+
+## Heft drucken
+
+Im Lehrkraftmodus im Bereich „Das Buch der unentdeckten Wesen“ öffnet **„Als Heft drucken“** (ab M12, vorher ausgegraut) eine Druckansicht in einem neuen Fenster; derselbe Knopf erscheint am Ende des Finales. Pop-ups für die Seite erlauben.
+
+- Seiten DIN A5 hoch: Umschlag mit Klassenname, Vorwort von Federhain, Inhaltsverzeichnis, dann jedes Wesen als Doppelseite (links Bild und Name, rechts Name, Kürzel und Beschreibung). Die Schrift wird von 12 pt bis höchstens 10 pt verkleinert; reicht das nicht, folgt eine weitere Doppelseite mit Notizlinien links und der Fortsetzung rechts.
+- Nur sichtbare Einträge in der Reihenfolge der Verwaltung; wahlweise erste oder überarbeitete Fassung (Voreinstellung: überarbeitet, sofern vorhanden).
+- Aufgefüllt auf ein Vielfaches von 4 Seiten mit „Platz für neue Entdeckungen“; die Rückseite trägt das Siegel „Ehrenforscherin / Ehrenforscher des Bestiariums“.
+- Ausgeschossen auf DIN A4 quer (zwei A5-Seiten je Blattseite). **Druckeinstellungen:** Querformat, Ränder „Keine“, Skalierung 100 %, beidseitig, **an der kurzen Kante spiegeln**. Als PDF speichern über den Druckdialog. Danach die Bögen in Druckreihenfolge ineinanderlegen, in der Mitte falten und heften.
+
 ## Gemeinsam am Smartboard präsentieren
 
 Die Lehrkraft bereitet die Werke am Laptop vor. Wird **derselbe Laptop** an das Smartboard angeschlossen oder sein Bild übertragen, sind die Einträge direkt vorhanden. Dafür sind weder Export noch Import nötig.
@@ -58,5 +79,7 @@ Die Datei enthält alle sichtbaren und ausgeblendeten Einträge, beide Fassungen
 Für eine eigene lokale Entwicklungsinstanz einen statischen HTTP-Server starten (nur `127.0.0.1`, nicht direkt `file://`). In einem separaten Entwicklungsbrowser `/tests/collection.html` öffnen. **Die Tests ändern den Fortschritt der lokalen Testklasse. Niemals mit echten Unterrichtsdaten ausführen.** Auf nicht lokalen Hosts wird die Ausführung verweigert.
 
 Die elf Browser-Tests prüfen Validierung, Bildformate und Optimierung, beschädigte Dateien, Bildtransfer, beide Fassungen, IndexedDB, Klassentrennung, sichere/lange Texte, Ansichten und Fragen, CRUD/Reihenfolge/Sichtbarkeit, Bestätigungsabbruch und Trennung vom Fortschritt. Zusätzlich `/tests/quiet-book.html` auf localhost öffnen und „Buchbedienung prüfen“ wählen: zehn Prüfgruppen für die kompakte Kopfzeile, Blätterfolge einschließlich Rückwärtsgrenze, drei Ansichten, verfügbare Menüfunktionen, Schrift und Fassung, vollständige Texte, schließbare Fragen, Bearbeitungszugang, Verzeichnis, Station und Datenerhalt. Die frühere Präsentationstestseite leitet dorthin weiter. Testdaten sind ausdrücklich als Entwicklungsbeispiele gekennzeichnet und werden von der normalen App nicht geladen.
+
+Für Finale und Heft: `/tests/booklet.html` (Ausschießen, z. B. n = 8 → 8|1, 2|7, 6|3, 4|5; Doppelseiten Bild links/Text rechts; Auffüllen auf Vielfache von 4; lange Texte mit Fortsetzungsseite; Fassungswahl) und `/tests/finale.html` (neue Meilensteine und Regionen, alte Spielstände ohne neue Meilensteine, automatischer Finale-Start nach M12, Finale ohne Bilder mit Platzhaltern, Lehrkraftmodus). Beide laufen beim Öffnen automatisch, nur auf localhost; `finale.html` stellt den Fortschritt der lokalen Testklasse danach wieder her.
 
 Zusätzlich: `node --check` für alle Dateien in `js/` und `tests/`; die Buchansicht im normalen Laptop-Browserfenster und im Browser-Vollbild visuell kontrollieren. Das Testszenario ersetzt keinen Test auf der konkreten Smartboard-Hardware.

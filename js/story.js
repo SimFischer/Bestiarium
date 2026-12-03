@@ -1,9 +1,9 @@
 import { regions, expeditions, generatorConfig } from './data.js';
-import { milestones, vidiDialogs, nextPresentationMilestone } from './progress.js';
+import { milestones, vidiDialogs, nextPresentationMilestone, finaleMilestone } from './progress.js';
 import { activeClass, markVidiDialogSeen, setMilestone } from './state.js';
 import { element, button } from './ui.js';
 
-export function initVidiDialogs(getRoute, revealRegion, finishReveal, finishPresentation) {
+export function initVidiDialogs(getRoute, revealRegion, finishReveal, finishPresentation, finale) {
   const dialog = element('dialog', '', 'region-message-dialog vidi-dialog');
   dialog.setAttribute('aria-labelledby', 'vidi-dialog-title');
   const title = element('h2', 'Vidi');
@@ -75,7 +75,7 @@ export function initVidiDialogs(getRoute, revealRegion, finishReveal, finishPres
     dialog.showModal();
   }
   function check() {
-    if (dialog.open || document.querySelector('#teacher-dialog').open || !document.querySelector('#story-intro').hidden) return;
+    if (dialog.open || finale.running() || document.querySelector('#teacher-dialog').open || !document.querySelector('#story-intro').hidden) return;
     const classroom = activeClass();
     if (completion && (completion.classId !== classroom.id || !classroom.completedMilestones.includes(completion.milestone.id))) completion = null;
     if (replayId) { const id = replayId; replayId = null; show(id); return; }
@@ -99,6 +99,7 @@ export function initVidiDialogs(getRoute, revealRegion, finishReveal, finishPres
     finishReveal();
     const milestone = milestones.find(item => classroom.completedMilestones.includes(item.id) && unseen(item.vidiDialog) && !regions.some(region => region.vidiDialog === item.vidiDialog));
     if (milestone) { show(milestone.vidiDialog); return; }
+    if (classroom.completedMilestones.includes(finaleMilestone) && unseen('finale-federhain')) { finale.start(); return; }
     const route = getRoute();
     if (route.view === 'bestiary' && !classroom.unlockedBestiaryEntries.length && unseen('bestiary-introduction')) {
       show('bestiary-introduction');

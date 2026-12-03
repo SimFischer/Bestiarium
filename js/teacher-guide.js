@@ -36,7 +36,9 @@ export const teacherGuideConfig = {
         'Generator',
         'Übungsarbeiten',
         'Zuckerdornechse',
-        'eigene Tierwesen'
+        'eigene Tierwesen',
+        'Goldflocke',
+        'Muschelfuchs & Finale'
       ],
       preparation: [
         'App am Unterrichtslaptop öffnen.',
@@ -258,18 +260,43 @@ export const teacherGuideConfig = {
             { phase: 'Überarbeiten & gestalten', action: 'Text und Rechtschreibung überarbeiten; endgültige Zeichnung mit Detailausschnitten und sauberer Beschriftung anfertigen. Sammle gute Ergebnisse analog.', medium: 'MATERIAL', reference: 'Text; endgültige Zeichnung' },
             { phase: 'App-Fortschritt', action: 'Danach „Klassen-Bestiarium öffnen“ → „Zweiten Band öffnen“. Gute Ergebnisse können später als finale Buchseiten vorbereitet werden; bei Bedarf lässt du ein passendes Asset vorbereiten. Noch keine Upload- oder Schülerseitenverwaltung.', medium: 'APP', reference: 'Zweiter Band' }
           ]
+        },
+        {
+          title: 'Goldflocke · Spuren im Schnee',
+          focus: 'Die Goldflocke genau, anschaulich und in sinnvoller Reihenfolge beschreiben.',
+          material: 'Eigenes Bild und eigener Schreibauftrag zur Goldflocke; Merkblatt und Forschercodex als Hilfe.',
+          presentation: 'Bild der Goldflocke zeigen (eigene Folie, nicht Teil der 28-seitigen Begleitpräsentation).',
+          milestones: ['goldflocke-documented'],
+          phases: [
+            { phase: 'Auftrag zeigen', action: 'Zeige die Goldflocke. Sammelt auffällige Merkmale, besonders das leuchtende Geweih.', medium: 'PRÄSENTATION', reference: 'Bild der Goldflocke' },
+            { phase: 'Beschreiben', action: 'Die Kinder beschreiben die Goldflocke genau, sachlich informierend und anschaulich. Codex und Merkblatt helfen beim Prüfen.', medium: 'MATERIAL', reference: 'Heft; Merkblatt' },
+            { phase: 'App-Fortschritt', action: 'Danach an der Station „Goldflocke dokumentieren“ → „Beobachtungen festhalten“. Der Nebel über den Schneebergen lichtet sich; Vidi findet Federhains Hut und den Zettel „Folgt dem goldenen Licht zur Küste.“', medium: 'APP', reference: 'Station → Vidi' }
+          ]
+        },
+        {
+          title: 'Klassenarbeit Muschelfuchs · Finale',
+          focus: 'Die Klassenarbeit würdigen, Federhains Rückkehr feiern und das Heft der entdeckten Wesen übergeben.',
+          material: 'Eigene Klassenarbeit zum Muschelfuchs; gedrucktes Heft „Das Buch der entdeckten Wesen“ für jedes Kind.',
+          presentation: 'App am Smartboard: Weltkarte und Finale.',
+          milestones: ['muschelfuchs-documented', 'federhain-found'],
+          phases: [
+            { phase: 'App-Fortschritt', action: 'Nach der Klassenarbeit an der Station „Muschelfuchs dokumentieren“ → „Beschreibungen festhalten“. Der Nebel über der Küste hebt sich; die Hütte am Steg wird sichtbar.', medium: 'APP', reference: 'Station → Vidi' },
+            { phase: 'Finale', action: 'An der Station „Dem goldenen Licht folgen“ → „Dem Licht folgen“ (oder im Lehrkraftmodus M12 abschließen und den Lehrkraftmodus schließen). Die Kartenanimation dauert etwa 20 Sekunden und lässt sich überspringen; die Dialoge wechseln nur auf Klick.', medium: 'APP', reference: 'Station; Weltkarte' },
+            { phase: 'Heft übergeben', action: 'Das Heft vorab drucken: im Finale „Buch der entdeckten Wesen als Heft drucken“ oder im Lehrkraftmodus „Als Heft drucken“. DIN A4 quer, beidseitig, an der kurzen Kante spiegeln; Bögen ineinanderlegen, falten und in der Mitte heften.', medium: 'MATERIAL', reference: 'Druckansicht' },
+            { phase: 'Wiederholen', action: 'Im Lehrkraftmodus unter „Federhains Spur“ lässt sich das Finale erneut abspielen.', medium: 'APP', reference: 'Lehrkraftmodus' }
+          ]
         }
       ],
       sections: [
         {
           title: 'Vorbereitung und Klassenarbeit · Material ohne feste S-Zuordnung',
-          paragraphs: ['Wiederholung und Rückmeldung: Merkblatt, „Schreibkonferenz_Tierbeschreibung.pdf“, Adjektivblätter, „Bewertungsbogen_Tierbeschreibung.pdf“ und „Bewertungsbogen2_Tierbeschreibung.pdf“. Prüfe die Variante: Ein Bogen erlaubt passende Ergänzungen, der andere fordert, nichts hinzuzuerfinden.', 'Klassenarbeitsvarianten (Ordner „Klassenarbeit“): „KA_Tierbeschreibung_Bambudosei.pdf“, „KA_Tierbeschreibung_Wespuin.pdf“, „KA_Tierbeschreibung_Zwielement.pdf“. Auftrag: genaue Beschreibung anhand des Bildes und sinnvoll ausgewählter Notizen. Kein zusätzlicher App-Meilenstein.']
+          paragraphs: ['Wiederholung und Rückmeldung: Merkblatt, „Schreibkonferenz_Tierbeschreibung.pdf“, Adjektivblätter, „Bewertungsbogen_Tierbeschreibung.pdf“ und „Bewertungsbogen2_Tierbeschreibung.pdf“. Prüfe die Variante: Ein Bogen erlaubt passende Ergänzungen, der andere fordert, nichts hinzuzuerfinden.', 'Klassenarbeitsvarianten (Ordner „Klassenarbeit“): „KA_Tierbeschreibung_Bambudosei.pdf“, „KA_Tierbeschreibung_Wespuin.pdf“, „KA_Tierbeschreibung_Zwielement.pdf“. Auftrag: genaue Beschreibung anhand des Bildes und sinnvoll ausgewählter Notizen. Die Klassenarbeit zum Muschelfuchs hält M11 fest (siehe „Klassenarbeit Muschelfuchs · Finale“).']
         }
       ],
       notes: [
         'Nutze App, Begleitpräsentation und analoge Materialien parallel: Die App zeigt Forschungswelt, Story und Freischaltungen. Die Präsentation liefert weiterhin Impulse, Aufgaben und Sicherungen; Arbeitsblätter und Heftarbeit bleiben zentral.',
         'Materialgrundlage: „Phantastische Tierwesen (Os).zip“, darin „Tiere beschreiben (FO)“. Die S-Angaben stammen aus den Ordnernamen: S1–S5, S5/S6, S7/S8, S9/S10 und S11/S12. Die Überlappung bei S5 ist im Material vorhanden. Eine Zuordnung einzelner Aufgaben zu S1, S2 usw. ist nicht belegt.',
-        'Alle Folienangaben beziehen sich auf die 28 PDF-Seiten von „Begleitpräsentation_Phantastische Tierwesen.pdf“; die PPTX-Fassung liegt ebenfalls bei. Richte Dauer und Wiederholungen nach deiner Lerngruppe aus. Die folgenden App-Abschlüsse folgen weiterhin M0–M9; sie sind keine erfundene zusätzliche Stundenplanung.',
+        'Alle Folienangaben beziehen sich auf die 28 PDF-Seiten von „Begleitpräsentation_Phantastische Tierwesen.pdf“; die PPTX-Fassung liegt ebenfalls bei. Richte Dauer und Wiederholungen nach deiner Lerngruppe aus. Die folgenden App-Abschlüsse folgen M0–M12; Goldflocke, Klassenarbeit und Finale (M10–M12) ergänzen die Einheit um zwei eigene Stunden.',
         'Wichtig: Der frühe Präsentationsabschnitt enthält bereits eigene Wesen und das Würfeln. Für den App-Fortschritt greifst du diese Aufgaben später bei M6 und M9 wieder auf. Der Ordner S9/S10 enthält Pferd und Riesenschnecke, nicht den Wespuin.'
       ]
     },
@@ -308,7 +335,9 @@ const compactSteps = [
   ['Weitere Übung mit realen Tieren', 'Kriterien / Checkliste nutzen; kein zusätzlicher App-Abschluss.', 'Übungsarbeiten Pferd / Schnecke; zugehörige Erwartungshorizonte.'],
   ['Wespuin', 'Nach der vereinbarten Übungsarbeit Wespuin dokumentieren.', 'Begleitpräsentation: Wespuin-Übungsarbeit; Klassenarbeitsvorlage getrennt beachten.'],
   ['Zuckerdornechse', 'Nach der Textarbeit dokumentieren; Vulkanexpedition gemeinsam beobachten.', '„Steckbrief_Zuckerdornechse.pdf“; Heft.'],
-  ['Eigene Tierwesen / Klassenbestiarium', 'Generator / Codex als Hilfe; fertige Beschreibungen analog sammeln und Klassenband eröffnen.', '„AB_Erschaffung eines Tierwesens.pdf“ oder Tierwesen-AB, Seite 2.']
+  ['Eigene Tierwesen / Klassenbestiarium', 'Generator / Codex als Hilfe; fertige Beschreibungen analog sammeln und Klassenband eröffnen.', '„AB_Erschaffung eines Tierwesens.pdf“ oder Tierwesen-AB, Seite 2.'],
+  ['Goldflocke', 'Nach der Beschreibung Goldflocke dokumentieren; Nebel über den Schneebergen lichtet sich.', 'Eigenes Bild und Schreibauftrag; Merkblatt.'],
+  ['Muschelfuchs / Finale', 'Nach der Klassenarbeit Muschelfuchs dokumentieren; dann Finale starten und Heft übergeben.', 'Klassenarbeit; gedruckte Hefte.']
 ];
 const sequence = teacherGuideConfig.tabs.find(tab => tab.id === 'sequence');
 sequence.blocks.forEach((block, index) => {

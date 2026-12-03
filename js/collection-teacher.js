@@ -2,7 +2,7 @@ import { element, button } from './ui.js';
 import { creatureSpread, collectionTitle } from './collection.js';
 import { readCollection, writeCollection, optimizePicture, parseCollectionFile, mergeCollection, collectionFile, MAX_FILE } from './collection-store.js';
 
-export async function renderCollectionTeacher(parent, classId, editId) {
+export async function renderCollectionTeacher(parent, classId, editId, booklet = {}) {
   const section = element('section', '', 'teacher-section collection-manager');
   parent.append(section);
   const status = element('p', '', 'collection-status'); status.setAttribute('role', 'status');
@@ -30,6 +30,10 @@ export async function renderCollectionTeacher(parent, classId, editId) {
       link.href = url; link.download = `unentdeckte-wesen-${new Date().toISOString().slice(0, 10)}.json`; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000); report('Sammlung einschließlich beider Fassungen und aller Bilder exportiert.');
     })));
+    // Heft erst ab dem Finale; vorher sichtbar, aber ausgegraut.
+    const print = button('Als Heft drucken', () => booklet.open?.());
+    print.disabled = !booklet.enabled || !booklet.open;
+    actions.append(print);
     const file = element('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
     actions.append(button('Sammlung importieren', () => file.click()), file);
     file.addEventListener('change', () => action(async () => {
@@ -45,6 +49,7 @@ export async function renderCollectionTeacher(parent, classId, editId) {
       } finally { file.value = ''; }
     }));
     body.append(actions);
+    if (print.disabled) body.append(element('p', '„Als Heft drucken“ wird im Finale freigeschaltet.', 'muted small'));
     const list = element('ol', '', 'collection-list');
     entries.forEach((entry, index) => {
       const row = element('li'); row.append(element('strong', entry.name), element('span', entry.visible ? 'Sichtbar' : 'Ausgeblendet'));
@@ -118,5 +123,5 @@ export async function renderCollectionTeacher(parent, classId, editId) {
     renderFields(); body.prepend(form); form.querySelector('input').focus();
   }
   try { entries = await readCollection(classId); if (section.isConnected) { render(); const selected = entries.find(e => e.id === editId); if (selected) edit(selected); } }
-  catch (e) { report(e); body.append(button('Erneut versuchen', () => { section.remove(); renderCollectionTeacher(parent, classId); })); }
+  catch (e) { report(e); body.append(button('Erneut versuchen', () => { section.remove(); renderCollectionTeacher(parent, classId, editId, booklet); })); }
 }

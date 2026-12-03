@@ -6,7 +6,7 @@ import { bookChrome, bookEdges, fontOptions } from './book-chrome.js';
 
 // Viewing preferences only; no change to stored works or the backup format.
 const sessions = new Map();
-export async function renderCollection(content, classId, { onEdit } = {}) {
+export async function renderCollection(content, classId, { onEdit, title = collectionTitle } = {}) {
   const root = element('div', '', 'creature-book'); content.replaceChildren(root);
   root.append(element('p', 'Das Archiv wird geöffnet …'));
   try {
@@ -74,7 +74,7 @@ export async function renderCollection(content, classId, { onEdit } = {}) {
         if (!entries.length) {
           const welcome = element('article', '', 'creature-spread creature-welcome');
           const left = element('section', '', 'creature-leaf'), right = element('section', '', 'creature-leaf');
-          left.append(element('h3', collectionTitle), element('p', invitation));
+          left.append(element('h3', title), element('p', invitation));
           right.append(element('div', '✧', 'creature-sigil'), element('h3', 'Hier beginnt eure Sammlung'), element('p', 'Erfinde ein Tierwesen und beschreibe es so genau, dass andere es sich vorstellen können.'), element('p', 'Erste Ideen sind willkommen. Eure Beschreibungen dürfen mit euch wachsen.'));
           welcome.append(left, right); root.append(welcome); return;
         }
@@ -132,5 +132,5 @@ export async function renderCollection(content, classId, { onEdit } = {}) {
       if (header.details?.open) return; event.preventDefault(); turn(event.key === 'ArrowLeft' ? -1 : 1);
     }, { signal: controller.signal });
     render();
-  } catch (error) { root.replaceChildren(element('p', error.message, 'dialog-notice'), button('Erneut versuchen', () => renderCollection(content, classId, { onEdit }))); }
+  } catch (error) { root.replaceChildren(element('p', error.message, 'dialog-notice'), button('Erneut versuchen', () => renderCollection(content, classId, { onEdit, title }))); }
 }

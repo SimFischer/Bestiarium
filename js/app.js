@@ -1,7 +1,9 @@
 import { roomPhases, hotspots, animals, features, expeditions, generatorConfig, mapConfig } from './data.js';
 import { activeClass, subscribe, getStorageWarning, bookUnlocked } from './state.js';
 import { initTeacher } from './teacher.js';
-import { renderCollection, collectionTitle } from './collection.js';
+import { renderCollection, collectionTitleFor } from './collection.js';
+import { createFinale } from './finale.js';
+import { openBooklet } from './booklet.js';
 import { initIntro } from './intro.js';
 import { renderBestiary } from './bestiary.js';
 import { renderMap, renderExpedition } from './world.js';
@@ -102,8 +104,8 @@ function renderView() {
   dialog.classList.toggle('map-dialog', currentView === 'world-map');
   dialog.classList.toggle('generator-dialog', currentView === 'generator');
   if (currentView === 'collection' || (currentView === 'bestiary' && selectedId === 'classBestiary' && classroom.unlockedBestiaryEntries.includes('classBestiary'))) {
-    heading.textContent = collectionTitle;
-    return renderCollection(content, classroom.id, { onEdit: id => openTeacher(id) });
+    heading.textContent = collectionTitleFor(classroom);
+    return renderCollection(content, classroom.id, { onEdit: id => openTeacher(id), title: collectionTitleFor(classroom) });
   } else if (currentView === 'bestiary') {
     renderBestiary(content, classroom, selectedId, detailId, navigate);
     const tools = element('div', '', 'book-tools');
@@ -152,6 +154,7 @@ function render() {
     });
   });
   document.querySelector('#class-label').textContent = `${classroom.name} · ${roomPhases[classroom.roomPhase].name}`;
+  document.querySelector('#collection-open').textContent = collectionTitleFor(classroom).replace(/^Das /, '');
   buttons.forEach(({ button, hotspot }) => {
     const book = animals.find(a => a.id === hotspot.bookId);
     const locked = Boolean((hotspot.feature && !classroom.unlockedFeatures.includes(hotspot.feature)) || (book && !bookUnlocked(classroom, book)));
@@ -173,6 +176,12 @@ document.querySelectorAll('dialog').forEach(modal => {
   modal.querySelector('[data-close]').addEventListener('click', () => modal.close());
 });
 const story = initIntro();
+const printBooklet = () => openBooklet(activeClass()).catch(error => alert(error.message));
+export const finale = createFinale({
+  showMap: async () => (await navigate('world-map')) ? { scene: content.querySelector('.world-scene'), content } : null,
+  leave: () => navigate('station'),
+  printBooklet
+});
 const messages = initVidiDialogs(
   () => ({ view: dialog.open ? currentView : 'station', id: selectedId }),
   async regionId => {
@@ -199,7 +208,8 @@ const messages = initVidiDialogs(
     const shine = () => spread.classList.add('book-revealed');
     if (image.complete) shine();
     else { image.addEventListener('load', shine, { once: true }); image.addEventListener('error', shine, { once: true }); }
-  }
+  },
+  finale
 );
 const generator = createGenerator(() => messages.replay(generatorConfig.vidiDialog));
 const builder = createGeneratorBuilder(() => messages.replay(generatorConfig.vidiDialog));
@@ -208,7 +218,7 @@ document.querySelector('#collection-open').addEventListener('click', () => navig
 window.addEventListener('collection-changed', event => {
   if (event.detail === activeClass().id && dialog.open && (currentView === 'collection' || (currentView === 'bestiary' && selectedId === 'classBestiary'))) renderView();
 });
-const openTeacher = initTeacher(notify, story.start, messages.replay);
+const openTeacher = initTeacher(notify, story.start, messages.replay, { replayFinale: finale.start, printBooklet });
 initFullscreen();
 initPresentation();
 initLayout();
