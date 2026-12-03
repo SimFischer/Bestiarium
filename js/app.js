@@ -115,6 +115,11 @@ function renderView() {
   } else if (currentView === 'world-map') {
     heading.textContent = 'Weltkarte';
     renderMap(content, classroom, navigate);
+    // Goldflocke, Muschelfuchs und Finale lassen sich direkt auf der Karte bestätigen.
+    const scene = content.querySelector('.world-scene');
+    scene.querySelector('.map-action')?.remove();
+    const tools = element('div', '', 'map-action');
+    if (!finale.running() && messages.renderAction(tools, 'world-map')) scene.append(tools);
   } else if (currentView === 'expedition') {
     heading.textContent = expeditions.find(e => e.id === selectedId)?.title || 'Expedition';
     renderExpedition(content, classroom, selectedId, navigate);

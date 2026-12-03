@@ -77,9 +77,9 @@ const presentationActions = {
   'wespuin-documented': { location: 'bestiary', label: 'Wespuin dokumentieren', dialog: 'research-wespuin', completeLabel: 'Eintrag übernehmen' },
   'zuckerdornechse-documented': { location: 'bestiary', label: 'Zuckerdornechse dokumentieren', dialog: 'research-zuckerdornechse', completeLabel: 'Eintrag übernehmen' },
   'class-discoveries': { location: 'bestiary', label: 'Unsere Entdeckungen wieder aufgreifen', dialog: 'research-class', completeLabel: 'Zum gemeinsamen Rückblick' },
-  'goldflocke-documented': { location: 'station', label: 'Goldflocke dokumentieren', dialog: 'research-goldflocke', completeLabel: 'Beobachtungen festhalten' },
-  'muschelfuchs-documented': { location: 'station', label: 'Muschelfuchs dokumentieren', dialog: 'research-muschelfuchs', completeLabel: 'Beschreibungen festhalten' },
-  'federhain-found': { location: 'station', label: 'Dem goldenen Licht folgen', dialog: 'research-federhain', completeLabel: 'Dem Licht folgen' }
+  'goldflocke-documented': { location: ['world-map', 'station'], label: 'Goldflocke dokumentieren', dialog: 'research-goldflocke', completeLabel: 'Beobachtungen festhalten' },
+  'muschelfuchs-documented': { location: ['world-map', 'station'], label: 'Muschelfuchs dokumentieren', dialog: 'research-muschelfuchs', completeLabel: 'Beschreibungen festhalten' },
+  'federhain-found': { location: ['world-map', 'station'], label: 'Dem goldenen Licht folgen', dialog: 'research-federhain', completeLabel: 'Dem Licht folgen' }
 };
 milestones.forEach(milestone => { milestone.presentationAction = presentationActions[milestone.id]; });
 export function nextPresentationMilestone(classroom) {

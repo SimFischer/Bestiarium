@@ -24,7 +24,7 @@ Die Verwaltung erlaubt Sichtbarkeit, Reihenfolge und bestätigtes Löschen einze
 
 ## Finale „Federhain wird gefunden“
 
-Der Nebel auf der Weltkarte ist der „Nebel des Vergessens“. Nach der Zuckerdornechse und den eigenen Tierwesen folgen drei Meilensteine (M10–M12), die jeweils an der Station über Vidi oder im Lehrkraftmodus bestätigt werden:
+Der Nebel auf der Weltkarte ist der „Nebel des Vergessens“. Nach der Zuckerdornechse und den eigenen Tierwesen folgen drei Meilensteine (M10–M12), die über Vidi bestätigt werden – direkt auf der Weltkarte (Knopf unten links) oder an der Station – oder im Lehrkraftmodus. So lassen sich Goldflocke, Muschelfuchs und Finale nacheinander auf der Karte erledigen, ohne zurück zur Station zu wechseln:
 
 - **M10 Goldflocke dokumentiert:** Die neue Region **Schneeberge** (oben auf der Karte) wird frei, Hinweis „Spuren im Schnee“.
 - **M11 Muschelfuchs dokumentiert (Klassenarbeit):** Die neue Region **Küste** mit der Hütte am Steg wird frei, Hinweis „Licht an der Küste“.

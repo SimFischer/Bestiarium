@@ -117,7 +117,8 @@ export function initVidiDialogs(getRoute, revealRegion, finishReveal, finishPres
   document.querySelector('#teacher-dialog').addEventListener('close', check);
   function renderAction(host, location) {
     const milestone = nextPresentationMilestone(activeClass());
-    if (milestone?.presentationAction.location !== location) return false;
+    // Ein Schritt kann an mehreren Orten angeboten werden, z. B. auf der Weltkarte und an der Station.
+    if (!milestone || ![milestone.presentationAction.location].flat().includes(location)) return false;
     const action = button('', () => {
       const current = nextPresentationMilestone(activeClass());
       if (current?.id === milestone.id && getRoute().view === location) show(current.presentationAction.dialog, current);

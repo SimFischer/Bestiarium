@@ -270,7 +270,7 @@ export const teacherGuideConfig = {
           phases: [
             { phase: 'Auftrag zeigen', action: 'Zeige die Goldflocke. Sammelt auffällige Merkmale, besonders das leuchtende Geweih.', medium: 'PRÄSENTATION', reference: 'Bild der Goldflocke' },
             { phase: 'Beschreiben', action: 'Die Kinder beschreiben die Goldflocke genau, sachlich informierend und anschaulich. Codex und Merkblatt helfen beim Prüfen.', medium: 'MATERIAL', reference: 'Heft; Merkblatt' },
-            { phase: 'App-Fortschritt', action: 'Danach an der Station „Goldflocke dokumentieren“ → „Beobachtungen festhalten“. Der Nebel über den Schneebergen lichtet sich; Vidi findet Federhains Hut und den Zettel „Folgt dem goldenen Licht zur Küste.“', medium: 'APP', reference: 'Station → Vidi' }
+            { phase: 'App-Fortschritt', action: 'Danach die Weltkarte öffnen und dort (oder an der Station) „Goldflocke dokumentieren“ → „Beobachtungen festhalten“. Der Nebel über den Schneebergen lichtet sich; Vidi findet Federhains Hut und den Zettel „Folgt dem goldenen Licht zur Küste.“', medium: 'APP', reference: 'Weltkarte → Vidi' }
           ]
         },
         {
@@ -280,8 +280,8 @@ export const teacherGuideConfig = {
           presentation: 'App am Smartboard: Weltkarte und Finale.',
           milestones: ['muschelfuchs-documented', 'federhain-found'],
           phases: [
-            { phase: 'App-Fortschritt', action: 'Nach der Klassenarbeit an der Station „Muschelfuchs dokumentieren“ → „Beschreibungen festhalten“. Der Nebel über der Küste hebt sich; die Hütte am Steg wird sichtbar.', medium: 'APP', reference: 'Station → Vidi' },
-            { phase: 'Finale', action: 'An der Station „Dem goldenen Licht folgen“ → „Dem Licht folgen“ (oder im Lehrkraftmodus M12 abschließen und den Lehrkraftmodus schließen). Die Kartenanimation dauert etwa 20 Sekunden und lässt sich überspringen; die Dialoge wechseln nur auf Klick.', medium: 'APP', reference: 'Station; Weltkarte' },
+            { phase: 'App-Fortschritt', action: 'Nach der Klassenarbeit auf der Weltkarte (oder an der Station) „Muschelfuchs dokumentieren“ → „Beschreibungen festhalten“. Der Nebel über der Küste hebt sich; die Hütte am Steg wird sichtbar.', medium: 'APP', reference: 'Weltkarte → Vidi' },
+            { phase: 'Finale', action: 'Auf der Weltkarte (oder an der Station) „Dem goldenen Licht folgen“ → „Dem Licht folgen“ (oder im Lehrkraftmodus M12 abschließen und den Lehrkraftmodus schließen). Die Kartenanimation dauert etwa 20 Sekunden und lässt sich überspringen; die Dialoge wechseln nur auf Klick.', medium: 'APP', reference: 'Weltkarte' },
             { phase: 'Heft übergeben', action: 'Das Heft vorab drucken: im Finale „Buch der entdeckten Wesen als Heft drucken“ oder im Lehrkraftmodus „Als Heft drucken“. DIN A4 quer, beidseitig, an der kurzen Kante spiegeln; Bögen ineinanderlegen, falten und in der Mitte heften.', medium: 'MATERIAL', reference: 'Druckansicht' },
             { phase: 'Wiederholen', action: 'Im Lehrkraftmodus unter „Federhains Spur“ lässt sich das Finale erneut abspielen.', medium: 'APP', reference: 'Lehrkraftmodus' }
           ]
@@ -336,8 +336,8 @@ const compactSteps = [
   ['Wespuin', 'Nach der vereinbarten Übungsarbeit Wespuin dokumentieren.', 'Begleitpräsentation: Wespuin-Übungsarbeit; Klassenarbeitsvorlage getrennt beachten.'],
   ['Zuckerdornechse', 'Nach der Textarbeit dokumentieren; Vulkanexpedition gemeinsam beobachten.', '„Steckbrief_Zuckerdornechse.pdf“; Heft.'],
   ['Eigene Tierwesen / Klassenbestiarium', 'Generator / Codex als Hilfe; fertige Beschreibungen analog sammeln und Klassenband eröffnen.', '„AB_Erschaffung eines Tierwesens.pdf“ oder Tierwesen-AB, Seite 2.'],
-  ['Goldflocke', 'Nach der Beschreibung Goldflocke dokumentieren; Nebel über den Schneebergen lichtet sich.', 'Eigenes Bild und Schreibauftrag; Merkblatt.'],
-  ['Muschelfuchs / Finale', 'Nach der Klassenarbeit Muschelfuchs dokumentieren; dann Finale starten und Heft übergeben.', 'Klassenarbeit; gedruckte Hefte.']
+  ['Goldflocke', 'Nach der Beschreibung auf der Weltkarte Goldflocke dokumentieren; Nebel über den Schneebergen lichtet sich.', 'Eigenes Bild und Schreibauftrag; Merkblatt.'],
+  ['Muschelfuchs / Finale', 'Auf der Weltkarte nacheinander Muschelfuchs dokumentieren und dem goldenen Licht folgen; Heft übergeben.', 'Klassenarbeit; gedruckte Hefte.']
 ];
 const sequence = teacherGuideConfig.tabs.find(tab => tab.id === 'sequence');
 sequence.blocks.forEach((block, index) => {
