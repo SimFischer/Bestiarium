@@ -282,7 +282,7 @@ export const teacherGuideConfig = {
           phases: [
             { phase: 'App-Fortschritt', action: 'Nach der Klassenarbeit auf der Weltkarte (oder an der Station) „Muschelfuchs dokumentieren“ → „Beschreibungen festhalten“. Der Nebel über der Küste hebt sich; die Hütte am Steg wird sichtbar.', medium: 'APP', reference: 'Weltkarte → Vidi' },
             { phase: 'Finale', action: 'Auf der Weltkarte (oder an der Station) „Dem goldenen Licht folgen“ → „Dem Licht folgen“ (oder im Lehrkraftmodus M12 abschließen und den Lehrkraftmodus schließen). Die Kartenanimation dauert etwa 20 Sekunden und lässt sich überspringen; die Dialoge wechseln nur auf Klick.', medium: 'APP', reference: 'Weltkarte' },
-            { phase: 'Heft übergeben', action: 'Das Heft vorab drucken: im Finale „Buch der entdeckten Wesen als Heft drucken“ oder im Lehrkraftmodus „Als Heft drucken“. DIN A4 quer, beidseitig, an der kurzen Kante spiegeln; Bögen ineinanderlegen, falten und in der Mitte heften.', medium: 'MATERIAL', reference: 'Druckansicht' },
+            { phase: 'Heft übergeben', action: 'Das Heft vorab drucken: im Finale „Buch der entdeckten Wesen als Heft drucken“ oder im Lehrkraftmodus „Als Heft drucken“. Großes Heft (A5) oder kleines Heft (A6, zwei Hefte pro A4, spart Papier); Druckeinstellungen, Faltanleitung und Papierrechner stehen in der Druckansicht.', medium: 'MATERIAL', reference: 'Druckansicht' },
             { phase: 'Wiederholen', action: 'Im Lehrkraftmodus unter „Federhains Spur“ lässt sich das Finale erneut abspielen.', medium: 'APP', reference: 'Lehrkraftmodus' }
           ]
         }

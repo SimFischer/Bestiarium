@@ -4,8 +4,13 @@ import { finaleDialogs } from './progress.js';
 import { finaleConfig } from './data.js';
 
 export const bookletTitle = 'Das Buch der entdeckten Wesen';
-const FONT_SIZES = [12, 11.5, 11, 10.5, 10];
-const TOC_LINES = 22;
+// a5: großes Heft, je Wesen eine Doppelseite, A4 quer. a6: kleines Heft, je Wesen eine Seite, zwei gleiche Hefte pro A4 hoch.
+export const bookletFormats = {
+  a5: { label: 'Großes Heft (A5)', fontSizes: [12, 11.5, 11, 10.5, 10], tocLines: 22, minFont: 10, perPrint: 1,
+    print: 'DIN A4 quer · beidseitig · an der kurzen Kante spiegeln · Ränder „Keine“ · Skalierung 100 %' },
+  a6: { label: 'Kleines Heft (A6, spart Papier)', fontSizes: [10.5, 10, 9.5, 9], tocLines: 13, minFont: 9, perPrint: 2,
+    print: 'DIN A4 hoch · beidseitig · an der langen Kante spiegeln · Ränder „Keine“ · Skalierung 100 %' }
+};
 
 // Falzheft: Bogen i trägt vorne n−2i | 1+2i und hinten 2+2i | n−1−2i (Seitenzahlen ab 1, n durch 4 teilbar).
 export function imposition(n) {
@@ -14,19 +19,23 @@ export function imposition(n) {
 }
 // Leere Entdeckungsseiten vor der Rückseite, bis die Gesamtzahl ein Vielfaches von 4 ist.
 export const fillerCount = pagesBeforeBack => (4 - ((pagesBeforeBack + 1) % 4)) % 4;
+// Benötigte A4-Blätter (beidseitig) für eine Anzahl Hefte.
+export const sheetsNeeded = (pageCount, booklets, format = 'a5') => Math.ceil(booklets / bookletFormats[format].perPrint) * pageCount / 4;
 
 // Pfade relativ zum Modul, unabhängig davon, welche Seite die Druckansicht öffnet.
 const appBase = new URL('../', import.meta.url).href;
 
-export function renderBooklet(root, entries, { className = '', version = 'revised', assetBase = appBase } = {}) {
+export function renderBooklet(root, entries, { version = 'revised', format = 'a5', assetBase = appBase } = {}) {
   const doc = root.ownerDocument;
+  const settings = bookletFormats[format];
   const el = (tag, text = '', className = '') => {
     const node = doc.createElement(tag);
     if (text) node.textContent = text;
     if (className) node.className = className;
     return node;
   };
-  const measure = el('div', '', 'booklet-measure');
+  const image = (src, alt = '') => { const img = el('img'); img.src = src; img.alt = alt; return img; };
+  const measure = el('div', '', `booklet-measure booklet-${format}`);
   root.append(measure);
   const pages = [];
   function page(kind) {
@@ -35,28 +44,69 @@ export function renderBooklet(root, entries, { className = '', version = 'revise
     pages.push(node);
     return node;
   }
-  function lines(parent, count) {
+  function lines(parent, title) {
     const area = el('div', '', 'booklet-lines');
-    area.style.setProperty('--lines', count);
+    if (title) area.append(el('p', title, 'booklet-lines-title'));
     parent.append(area);
+    return area;
   }
   function notesPage(title = 'Forschungsnotizen') {
     const node = page('notes');
     node.append(el('h2', title));
-    lines(node, 16);
+    lines(node);
     return node;
+  }
+  const fits = node => node.scrollHeight <= node.clientHeight + 1;
+  // Text mit Forschungsnotiz einpassen: Schrift schrittweise verkleinern, sonst Fortsetzungsseiten.
+  function fitText(words, entry, data, frame) {
+    const box = el('p', '', 'booklet-text');
+    words.append(box);
+    let note;
+    if (data.note) {
+      note = el('div', '', 'booklet-note');
+      note.append(el('p', 'Forschungsnotiz', 'booklet-note-title'), el('p', data.note));
+      words.append(note);
+    }
+    // A6: vor einer Fortsetzungsseite erst das Bild verkleinern (52 → 34 mm).
+    for (const height of frame ? [52, 43, 34] : [null]) {
+      if (height) frame.style.height = `${height}mm`;
+      for (const size of settings.fontSizes) {
+        box.style.fontSize = `${size}pt`;
+        box.textContent = data.description;
+        if (fits(box)) return;
+      }
+    }
+    const first = paginateText(data.description, box, 1)[0];
+    let rest = data.description.slice(first.end);
+    box.textContent = first.text;
+    while (rest) {
+      if (format === 'a5') notesPage();
+      const more = page('words');
+      more.append(el('h2', `${entry.name} (Fortsetzung)`));
+      const next = el('p', '', 'booklet-text');
+      next.style.fontSize = `${settings.minFont}pt`;
+      more.append(next);
+      const slice = paginateText(rest, next, 1)[0];
+      next.textContent = slice.text;
+      rest = rest.slice(slice.end);
+    }
+  }
+  // Freien Platz unter kurzen Texten als Notizlinien nutzen.
+  function fillRest(words) {
+    const box = words.querySelector('.booklet-text');
+    if (!fits(box)) return;
+    box.classList.add('booklet-text-fitted');
+    const area = lines(words, 'Eigene Beobachtungen');
+    if (area.clientHeight < (format === 'a5' ? 95 : 60)) area.remove();
   }
 
   const cover = page('cover');
-  const coverImage = el('img');
-  coverImage.src = new URL(finaleConfig.images.rider, assetBase).href;
-  coverImage.alt = '';
-  cover.append(el('p', 'Bestiarium', 'booklet-eyebrow'), el('h1', bookletTitle), coverImage, el('p', className, 'booklet-class'));
+  cover.append(el('p', 'Bestiarium', 'booklet-eyebrow'), el('h1', bookletTitle), image(new URL(finaleConfig.images.book, assetBase).href), el('p', 'Gesammelt von Professor Federhain, Vidi und den Ehrenforscherinnen und Ehrenforschern', 'booklet-subtitle'));
 
   const foreword = page('foreword');
   foreword.append(el('h2', 'Vorwort'), el('p', `${finaleDialogs.federhain[2]} ${finaleDialogs.handover}`), el('p', 'Prof. Elian Federhain', 'booklet-signature'));
 
-  const tocPages = Math.max(1, Math.ceil(entries.length / TOC_LINES));
+  const tocPages = Math.max(1, Math.ceil(entries.length / settings.tocLines));
   const tocLists = Array.from({ length: tocPages }, (_, index) => {
     const node = page('toc');
     node.append(el('h2', index ? 'Inhalt (Fortsetzung)' : 'Inhalt'));
@@ -64,80 +114,105 @@ export function renderBooklet(root, entries, { className = '', version = 'revise
     node.append(list);
     return list;
   });
-  // Jedes Wesen beginnt links auf einer geraden Seite, damit Bild und Text im Heft nebeneinanderstehen.
-  if ((pages.length + 1) % 2) notesPage();
+  // A5: Jedes Wesen beginnt links auf einer geraden Seite, damit Bild und Text im Heft nebeneinanderstehen.
+  if (format === 'a5' && (pages.length + 1) % 2) notesPage();
 
   const contents = [];
   entries.forEach(entry => {
     const data = entry[version] || entry.first;
+    const picture = data.image || entry.first.image;
     contents.push([entry.name, pages.length + 1]);
-    const art = page('art');
     const frame = el('div', '', 'booklet-picture');
-    const image = data.image || entry.first.image;
-    if (image) { const img = el('img'); img.src = image; img.alt = ''; frame.append(img); }
+    if (picture) frame.append(image(picture));
     else frame.append(el('p', 'Hier fehlt noch ein Bild.', 'booklet-muted'));
-    art.append(frame, el('h2', entry.name));
-    const words = page('words');
-    words.append(el('h2', entry.name));
+    let words;
+    if (format === 'a5') {
+      page('art').append(frame, el('h2', entry.name));
+      words = page('words');
+      words.append(el('h2', entry.name));
+    } else {
+      words = page('entry');
+      words.append(frame, el('h2', entry.name));
+    }
     if (entry.researcher) words.append(el('p', `Entdeckt von ${entry.researcher}`, 'booklet-credit'));
-    const box = el('p', '', 'booklet-text');
-    words.append(box);
-    let fitted = false;
-    for (const size of FONT_SIZES) {
-      box.style.fontSize = `${size}pt`;
-      box.textContent = data.description;
-      if (box.scrollHeight <= box.clientHeight + 1) { fitted = true; break; }
-    }
-    if (fitted) return;
-    // Auch mit 10 pt zu lang: weitere Doppelseite mit Notizlinien links und der Fortsetzung rechts.
-    const first = paginateText(data.description, box, 1)[0];
-    let rest = data.description.slice(first.end);
-    box.textContent = first.text;
-    while (rest) {
-      notesPage();
-      const more = page('words');
-      more.append(el('h2', `${entry.name} (Fortsetzung)`));
-      const next = el('p', '', 'booklet-text');
-      next.style.fontSize = '10pt';
-      more.append(next);
-      const slice = paginateText(rest, next, 1)[0];
-      next.textContent = slice.text;
-      rest = rest.slice(slice.end);
-    }
+    fitText(words, entry, data, format === 'a6' ? frame : null);
+    fillRest(words);
   });
   contents.forEach(([name, number], index) => {
     const item = el('li');
     item.append(el('span', name), el('span', String(number), 'booklet-page-ref'));
-    tocLists[Math.floor(index / TOC_LINES)].append(item);
+    tocLists[Math.floor(index / settings.tocLines)].append(item);
   });
   if (!entries.length) tocLists[0].append(el('li', 'Noch keine sichtbaren Einträge.'));
 
   for (let i = fillerCount(pages.length); i > 0; i--) {
     const blank = page('blank');
     blank.append(el('h2', 'Platz für neue Entdeckungen'), el('div', '', 'booklet-picture booklet-empty'));
-    lines(blank, 7);
+    lines(blank);
   }
   const back = page('back');
+  const stars = el('div', '', 'booklet-stars');
+  stars.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 14; i++) stars.append(el('span', i % 3 ? '✦' : '✧'));
   const seal = el('div', '', 'booklet-seal');
-  seal.append(el('p', 'Ehrenforscherin / Ehrenforscher des Bestiariums:'), el('p', '________________________', 'booklet-blank-line'));
-  back.append(seal);
+  seal.append(el('span', '✦', 'booklet-seal-star'), el('p', 'Siegel des Bestiariums', 'booklet-seal-ring'));
+  const award = el('div', '', 'booklet-award');
+  award.append(el('p', 'Hiermit wird ernannt zur', 'booklet-award-small'), el('p', 'Ehrenforscherin / zum Ehrenforscher des Bestiariums', 'booklet-award-title'), el('p', '', 'booklet-name-line'), el('p', 'Name', 'booklet-award-small'));
+  back.append(stars, image(new URL(finaleConfig.images.rider, assetBase).href), seal, award, el('p', 'Prof. Elian Federhain · Vidi', 'booklet-signature'));
 
   pages.forEach((node, index) => {
     node.dataset.page = index + 1;
     if (index && index < pages.length - 1) node.append(el('span', String(index + 1), 'booklet-number'));
   });
-  const sheets = el('div', '', 'booklet-sheets');
+  const sheets = el('div', '', `booklet-sheets booklet-${format}`);
   imposition(pages.length).forEach((sheet, index) => {
     for (const side of ['front', 'back']) {
       const node = el('div', '', 'booklet-sheet');
       node.dataset.sheet = `${index + 1}-${side}`;
       node.append(el('p', `Bogen ${index + 1} · ${side === 'front' ? 'Vorderseite' : 'Rückseite'} · Seiten ${sheet[side].join(' | ')}`, 'booklet-sheet-label'));
-      sheet[side].forEach(number => node.append(pages[number - 1]));
+      // A6: Ober- und Unterhälfte tragen dasselbe Heft und werden nach dem Druck durchgeschnitten.
+      for (let copy = 0; copy < settings.perPrint; copy++) {
+        const half = el('div', '', 'booklet-half');
+        sheet[side].forEach(number => half.append(copy ? pages[number - 1].cloneNode(true) : pages[number - 1]));
+        node.append(half);
+      }
       sheets.append(node);
     }
   });
   measure.replaceWith(sheets);
   return { pageCount: pages.length, sheets };
+}
+
+function foldGuide(doc, format) {
+  const details = doc.createElement('details');
+  details.className = 'booklet-guide';
+  const summary = doc.createElement('summary');
+  summary.textContent = 'Faltanleitung: So wird daraus ein Heft';
+  const list = doc.createElement('ol');
+  const steps = format === 'a5' ? [
+    'Drucken mit den Einstellungen oben. Jeder Bogen ist ein A4-Blatt mit zwei Heftseiten auf jeder Seite.',
+    'Jeden Bogen einzeln in der Mitte falten, sodass die Vorderseite (in der Vorschau „Vorderseite“) außen liegt.',
+    'Die gefalteten Bögen ineinanderstecken: Bogen 1 (mit dem Titelbild) außen, Bogen 2 hinein, dann Bogen 3 und so weiter.',
+    'Kontrollieren: Titelbild vorne, die Seitenzahlen laufen der Reihe nach.',
+    'In der Mitte mit zwei Heftklammern heften (Heftgerät mit langem Arm oder auf einem Radiergummi heften und die Klammern umbiegen).'
+  ] : [
+    'Drucken mit den Einstellungen oben. Auf jedem A4-Blatt steht oben und unten dasselbe Heft.',
+    'Den ganzen Stapel waagerecht in der Mitte durchschneiden (Papierschneider, gestrichelte Linie). So entstehen zwei gleiche Stapel – je ein Heft.',
+    'Jedes halbe Blatt einzeln in der Mitte falten, sodass die Vorderseite außen liegt.',
+    'Die gefalteten Blätter ineinanderstecken: Bogen 1 (mit dem Titelbild) außen, Bogen 2 hinein und so weiter. Titelbild vorne, Seitenzahlen der Reihe nach.',
+    'In der Mitte mit zwei Heftklammern heften.'
+  ];
+  steps.forEach(step => { const item = doc.createElement('li'); item.textContent = step; list.append(item); });
+  // Skizze: drei gefaltete Bögen, ineinandergesteckt, Heftklammern im Falz.
+  const sketch = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  sketch.setAttribute('viewBox', '0 0 260 110');
+  sketch.setAttribute('class', 'booklet-sketch');
+  sketch.setAttribute('role', 'img');
+  sketch.setAttribute('aria-label', 'Skizze: gefaltete Bögen werden ineinandergesteckt und in der Mitte geheftet');
+  sketch.innerHTML = '<path d="M20 20 L110 35 L200 20" fill="none" stroke="#7a5a35" stroke-width="3"/><path d="M30 34 L110 47 L190 34" fill="none" stroke="#a17b45" stroke-width="3"/><path d="M40 48 L110 59 L180 48" fill="none" stroke="#c9a25a" stroke-width="3"/><text x="10" y="16" font-size="10" fill="#5a3a1c">Bogen 1 außen</text><text x="150" y="70" font-size="10" fill="#5a3a1c">Bogen 3 innen</text><line x1="110" y1="30" x2="110" y2="62" stroke="#5a3a1c" stroke-width="1" stroke-dasharray="3 3"/><rect x="104" y="75" width="12" height="4" fill="#777"/><rect x="104" y="88" width="12" height="4" fill="#777"/><text x="122" y="88" font-size="10" fill="#5a3a1c">2 Heftklammern im Falz</text>';
+  details.append(summary, list, sketch);
+  details.open = true;
+  return details;
 }
 
 export async function openBooklet(classroom) {
@@ -148,7 +223,7 @@ export async function openBooklet(classroom) {
   doc.open();
   doc.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title></title></head><body class="booklet-window"></body></html>');
   doc.close();
-  doc.title = `${bookletTitle} · ${classroom.name}`;
+  doc.title = bookletTitle;
   const style = doc.createElement('link');
   style.rel = 'stylesheet';
   style.href = new URL('css/booklet.css', appBase).href;
@@ -158,39 +233,54 @@ export async function openBooklet(classroom) {
     doc.body.textContent = 'Die Gestaltung der Druckansicht konnte nicht geladen werden. Bitte die Seite neu laden und erneut versuchen.';
     throw new Error('Die Gestaltung der Druckansicht konnte nicht geladen werden.');
   }
-  const hasRevision = entries.some(entry => entry.revised);
-  let version = 'revised';
-  const controls = doc.createElement('header');
-  controls.className = 'booklet-controls';
-  const hint = doc.createElement('p');
-  hint.textContent = 'Beidseitig drucken, an der kurzen Kante spiegeln. Bögen ineinanderlegen, in der Mitte falten und heften.';
-  const choice = doc.createElement('div');
-  choice.className = 'booklet-choice';
+  let version = 'revised', format = 'a5', pageCount = 0;
+  const make = (tag, text = '', className = '') => { const node = doc.createElement(tag); node.textContent = text; if (className) node.className = className; return node; };
+  const controls = make('header', '', 'booklet-controls');
   const area = doc.createElement('main');
+  const status = make('p', '', 'booklet-status');
+  const settingsLine = make('p', '', 'booklet-settings');
+  const guideSlot = make('div');
+  const copiesLabel = make('label', 'Anzahl Hefte ', 'booklet-copies');
+  const copies = doc.createElement('input');
+  copies.type = 'number'; copies.min = '1'; copies.max = '200'; copies.value = '27';
+  copiesLabel.append(copies);
+  const paper = make('p', '', 'booklet-paper');
+  function updatePaper() {
+    const count = Math.max(1, Math.min(200, Number(copies.value) || 1));
+    const prints = Math.ceil(count / bookletFormats[format].perPrint);
+    paper.textContent = `${count} Hefte: ${prints}× drucken · zusammen ${sheetsNeeded(pageCount, count, format)} A4-Blätter beidseitig. Tipp: Schwarzweiß-Druck spart Farbe, die Bilder bleiben erkennbar.`;
+  }
   function draw() {
     area.replaceChildren();
-    const { pageCount } = renderBooklet(area, entries, { className: classroom.name, version });
-    status.textContent = `${entries.length} Wesen · ${pageCount} Seiten DIN A5 · ${pageCount / 4} Bögen DIN A4 quer`;
+    ({ pageCount } = renderBooklet(area, entries, { version, format }));
+    status.textContent = `${entries.length} Wesen · ${pageCount} Heftseiten · ${pageCount / 4} A4-Blätter je Druck${format === 'a6' ? ' (ergibt 2 Hefte)' : ''}`;
+    settingsLine.textContent = `Druckeinstellungen: ${bookletFormats[format].print}`;
+    guideSlot.replaceChildren(foldGuide(doc, format));
+    updatePaper();
   }
-  for (const [value, label] of [['first', 'erste Fassung'], ['revised', 'überarbeitete Fassung']]) {
-    const option = doc.createElement('button');
-    option.type = 'button';
-    option.textContent = label;
-    option.setAttribute('aria-pressed', String(value === version));
-    option.addEventListener('click', () => {
-      version = value;
-      choice.querySelectorAll('button').forEach(node => node.setAttribute('aria-pressed', String(node === option)));
-      draw();
+  function group(options, current, change) {
+    const box = make('div', '', 'booklet-choice');
+    options.forEach(([value, label]) => {
+      const option = make('button', label);
+      option.type = 'button';
+      option.setAttribute('aria-pressed', String(value === current));
+      option.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(node => node.setAttribute('aria-pressed', String(node === option)));
+        change(value);
+        draw();
+      });
+      box.append(option);
     });
-    choice.append(option);
+    return box;
   }
-  const print = doc.createElement('button');
+  const formats = group(Object.entries(bookletFormats).map(([key, value]) => [key, value.label]), format, value => { format = value; });
+  const versions = group([['first', 'erste Fassung'], ['revised', 'überarbeitete Fassung']], version, value => { version = value; });
+  if (!entries.some(entry => entry.revised)) versions.append(make('span', 'Noch keine Überarbeitungen: Es wird jeweils die erste Fassung gedruckt.'));
+  const print = make('button', 'Drucken oder als PDF speichern', 'booklet-print');
   print.type = 'button';
-  print.textContent = 'Drucken oder als PDF speichern';
   print.addEventListener('click', () => view.print());
-  const status = doc.createElement('p');
-  controls.append(hint, choice, print, status);
-  if (!hasRevision) choice.append(Object.assign(doc.createElement('span'), { textContent: 'Noch keine Überarbeitungen: Es wird jeweils die erste Fassung gedruckt.' }));
+  copies.addEventListener('input', updatePaper);
+  controls.append(formats, versions, print, status, settingsLine, copiesLabel, paper, guideSlot);
   doc.body.append(controls, area);
   draw();
 }

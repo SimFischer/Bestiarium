@@ -1,62 +1,121 @@
-/* Druckansicht „Das Buch der entdeckten Wesen“: A5-Seiten, ausgeschossen auf A4 quer. */
-@page { size: A4 landscape; margin: 0; }
+/* Druckansicht „Das Buch der entdeckten Wesen“: großes Heft (A5 auf A4 quer) oder kleines Heft (A6, zwei Hefte auf A4 hoch). */
+@page { margin: 0; }
+@page a5sheet { size: A4 landscape; margin: 0; }
+@page a6sheet { size: A4 portrait; margin: 0; }
 * { box-sizing: border-box; }
 body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
-.booklet-controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .8rem 1.2rem; background: #f5e4c5; border-bottom: 2px solid #b78c4f; font-family: system-ui, sans-serif; }
+.booklet-controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; max-height: 55vh; overflow: auto; padding: .8rem 1.2rem; background: #f5e4c5; border-bottom: 2px solid #b78c4f; font-family: system-ui, sans-serif; }
 .booklet-controls p { margin: 0; }
-.booklet-controls > p:first-child { flex-basis: 100%; font-weight: 600; }
+.booklet-settings, .booklet-paper { flex-basis: 100%; }
+.booklet-settings { font-weight: 600; }
 .booklet-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .booklet-controls button { min-height: 40px; padding: .4rem .9rem; border: 1px solid #a17b45; border-radius: 8px; background: #fff7e6; color: #4a3018; font: inherit; cursor: pointer; }
 .booklet-controls button[aria-pressed="true"] { background: #725132; color: #fff2d1; }
+.booklet-controls .booklet-print { background: #e1c28a; font-weight: 600; }
+.booklet-copies input { width: 5em; min-height: 36px; margin-left: .3rem; font: inherit; }
+.booklet-guide { flex-basis: 100%; padding: .5rem .8rem; border: 1px solid #c9a25a; border-radius: 8px; background: #fff9ec; }
+.booklet-guide summary { font-weight: 600; cursor: pointer; }
+.booklet-guide ol { margin: .5rem 0; padding-left: 1.4rem; line-height: 1.45; }
+.booklet-sketch { width: min(100%, 360px); height: auto; }
 .booklet-sheets { display: grid; justify-content: center; gap: 1.6rem; padding: 1.5rem; }
-.booklet-sheet { position: relative; display: flex; width: 297mm; height: 210mm; background: #fffdf7; box-shadow: 0 6px 20px #0006; }
-.booklet-sheet::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #c9b18a; }
+.booklet-sheet { position: relative; display: flex; flex-direction: column; background: #fffdf7; box-shadow: 0 6px 20px #0006; }
+.booklet-half { position: relative; display: flex; }
+.booklet-half::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #c9b18a; }
 .booklet-sheet-label { position: absolute; left: 0; bottom: 100%; margin: 0 0 .3rem; color: #f5e4c5; font: .85rem system-ui, sans-serif; }
 .booklet-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+.booklet-a5 .booklet-sheet { width: 297mm; height: 210mm; page: a5sheet; }
+.booklet-a6 .booklet-sheet { width: 210mm; height: 297mm; page: a6sheet; }
+/* Schnittlinie zwischen den beiden gleichen Heften des kleinen Formats; wird mitgedruckt. */
+.booklet-a6 .booklet-half + .booklet-half { border-top: .4pt dashed #9b9b9b; }
 
-/* Genau die halbe A4-Breite (148,5 mm), damit der Falz mittig liegt. */
-.booklet-page { position: relative; display: flex; flex-direction: column; flex: none; width: 148.5mm; height: 210mm; padding: 16mm 15mm 17mm; overflow: hidden; background: #fffdf7; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
-.booklet-page::before { content: ''; position: absolute; inset: 7mm; border: 1.6pt double #9b7442; border-radius: 3mm; pointer-events: none; }
-.booklet-page h1, .booklet-page h2 { margin: 0 0 4mm; color: #5a3a1c; font-weight: 600; text-align: center; }
-.booklet-page h2 { font-size: 16pt; }
-.booklet-number { position: absolute; bottom: 9.5mm; left: 0; right: 0; text-align: center; font-size: 9pt; color: #7a5a35; }
+.booklet-page { position: relative; display: flex; flex-direction: column; flex: none; overflow: hidden; background: #fffdf7; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
+.booklet-page::before { content: ''; position: absolute; border: 1.6pt double #9b7442; border-radius: 3mm; pointer-events: none; }
+.booklet-a5 .booklet-page { width: 148.5mm; height: 210mm; padding: 16mm 15mm 17mm; }
+.booklet-a5 .booklet-page::before { inset: 7mm; }
+.booklet-a6 .booklet-page { width: 105mm; height: 148.5mm; padding: 10mm 9mm 11mm; font-size: 9.5pt; }
+.booklet-a6 .booklet-page::before { inset: 4.5mm; border-width: 1.2pt; border-radius: 2mm; }
+.booklet-page h1, .booklet-page h2 { margin: 0 0 3mm; color: #5a3a1c; font-weight: 600; text-align: center; }
+.booklet-a5 h2 { font-size: 16pt; }
+.booklet-a6 h2 { font-size: 12pt; margin-bottom: 2mm; }
+.booklet-number { position: absolute; left: 0; right: 0; text-align: center; color: #7a5a35; }
+.booklet-a5 .booklet-number { bottom: 9.5mm; font-size: 9pt; }
+.booklet-a6 .booklet-number { bottom: 5.8mm; font-size: 7.5pt; }
 .booklet-muted { color: #8b7354; font-style: italic; text-align: center; }
 
-.booklet-cover { justify-content: center; align-items: center; text-align: center; background: radial-gradient(ellipse at center, #fff8e6, #f1dcb2); }
-.booklet-cover::before { inset: 6mm; border-width: 3pt; }
-.booklet-cover h1 { font-size: 26pt; line-height: 1.2; }
-.booklet-cover img { width: 92%; max-height: 95mm; margin: 6mm 0; object-fit: contain; }
-.booklet-eyebrow { margin: 0 0 3mm; letter-spacing: .3em; text-transform: uppercase; font-size: 10pt; color: #8b6a3e; }
-.booklet-class { margin: 0; font-size: 15pt; }
+.booklet-cover { justify-content: center; align-items: center; text-align: center; background: radial-gradient(ellipse at center 45%, #fffbef, #f3dfb6 70%, #e9cf9c); }
+.booklet-cover::before { border-width: 3pt; }
+.booklet-a5 .booklet-cover h1 { font-size: 26pt; line-height: 1.2; }
+.booklet-a6 .booklet-cover h1 { font-size: 17pt; line-height: 1.2; }
+.booklet-cover img { width: 78%; max-height: 62%; margin: 4% 0; object-fit: contain; filter: drop-shadow(0 0 3mm #ffd97a88); }
+.booklet-eyebrow { margin: 0 0 2mm; letter-spacing: .3em; text-transform: uppercase; font-size: .8em; color: #8b6a3e; }
+.booklet-subtitle { margin: 0; max-width: 85%; font-style: italic; font-size: .95em; color: #6b4a22; }
+.booklet-a5 .booklet-subtitle { font-size: 11pt; }
 
-.booklet-foreword p { font-size: 12pt; line-height: 1.6; }
-.booklet-signature { margin-top: 10mm; text-align: right; font-style: italic; font-size: 13pt; }
+.booklet-foreword p { line-height: 1.6; }
+.booklet-a5 .booklet-foreword p { font-size: 12pt; }
+.booklet-a6 .booklet-foreword p { font-size: 9.5pt; line-height: 1.5; }
+.booklet-signature { margin-top: 8mm; text-align: right; font-style: italic; }
 
-.booklet-toc ol { margin: 0; padding: 0; list-style: none; font-size: 11.5pt; line-height: 1.5; }
+.booklet-toc ol { margin: 0; padding: 0; list-style: none; line-height: 1.5; }
+.booklet-a5 .booklet-toc ol { font-size: 11.5pt; }
+.booklet-a6 .booklet-toc ol { font-size: 9pt; }
 .booklet-toc li { display: flex; gap: 2mm; }
 .booklet-toc li span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .booklet-toc li::after { content: ''; order: 1; flex: 1; border-bottom: 1pt dotted #b39a74; margin-bottom: 1.4mm; }
 .booklet-page-ref { order: 2; }
 
-.booklet-picture { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; margin-bottom: 5mm; }
+.booklet-picture { display: flex; min-height: 0; align-items: center; justify-content: center; }
+.booklet-art .booklet-picture { flex: 1; margin-bottom: 5mm; }
+.booklet-entry .booklet-picture { flex: none; height: 52mm; margin-bottom: 2mm; }
 .booklet-picture img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.booklet-empty { flex: none; height: 82mm; border: 1pt dashed #b39a74; border-radius: 3mm; }
+.booklet-empty { flex: none; border: 1pt dashed #b39a74; border-radius: 3mm; }
+.booklet-a5 .booklet-empty { height: 82mm; }
+.booklet-a6 .booklet-empty { height: 50mm; }
 .booklet-art h2 { margin: 0; }
-.booklet-credit { margin: -2mm 0 4mm; text-align: center; font-style: italic; font-size: 10pt; color: #7a5a35; }
-.booklet-text { flex: 1; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: 12pt; }
+.booklet-credit { margin: -1mm 0 3mm; text-align: center; font-style: italic; font-size: .85em; color: #7a5a35; }
+.booklet-a5 .booklet-credit { font-size: 10pt; }
+.booklet-text { flex: 1 1 auto; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.booklet-text-fitted { flex: none; }
+.booklet-note { flex: none; margin-top: 3mm; padding: 2mm 3mm; border-left: 2pt solid #c9a25a; background: #fbf1dc; font-size: .9em; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.booklet-a5 .booklet-note { font-size: 10.5pt; }
+.booklet-note p { margin: 0; }
+.booklet-note-title { margin-bottom: 1mm !important; font-weight: 600; font-style: italic; color: #7a5a35; }
 
-.booklet-lines { flex: 1; min-height: 0; background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / var(--lines) - .6pt), #c9b18a calc(100% / var(--lines) - .6pt) calc(100% / var(--lines))); }
-.booklet-blank .booklet-lines { flex: 1; }
+.booklet-lines { --line: 8mm; flex: 1; min-height: 0; margin-top: 3mm; background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - .6pt), #c9b18a calc(var(--line) - .6pt) var(--line)); }
+.booklet-a6 .booklet-lines { --line: 6.5mm; }
+.booklet-lines-title { margin: 0; font-style: italic; font-size: .85em; color: #8b6a3e; background: #fffdf7; display: inline-block; padding-right: 2mm; }
 
-.booklet-back { justify-content: center; align-items: center; }
-.booklet-seal { width: 78mm; padding: 9mm 7mm; border: 2pt solid #9b7442; border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 10pt; background: radial-gradient(circle, #fff8e6, #f1dcb2); }
-.booklet-seal p { margin: 0 0 3mm; }
+/* Rückseite: Ernennung mit goldenem Siegel und der Goldflocke – hell gehalten, damit der Druck wenig Farbe braucht. */
+.booklet-back { align-items: center; justify-content: center; gap: 2.5mm; text-align: center; background: radial-gradient(ellipse at center 40%, #fffaf0, #f6e6c4 65%, #ecd5a3); }
+.booklet-back::before { border-width: 3pt; border-color: #b8913f; }
+.booklet-back img { width: 58%; max-height: 30%; object-fit: contain; filter: drop-shadow(0 0 2.5mm #ffd97a); }
+.booklet-stars { position: absolute; inset: 0; pointer-events: none; }
+.booklet-stars span { position: absolute; color: #c9a03f; font-size: 9pt; opacity: .75; }
+.booklet-stars span:nth-child(1) { left: 14%; top: 12%; } .booklet-stars span:nth-child(2) { left: 80%; top: 10%; font-size: 12pt; }
+.booklet-stars span:nth-child(3) { left: 24%; top: 30%; } .booklet-stars span:nth-child(4) { left: 74%; top: 27%; }
+.booklet-stars span:nth-child(5) { left: 12%; top: 48%; font-size: 12pt; } .booklet-stars span:nth-child(6) { left: 86%; top: 46%; }
+.booklet-stars span:nth-child(7) { left: 18%; top: 66%; } .booklet-stars span:nth-child(8) { left: 82%; top: 64%; font-size: 12pt; }
+.booklet-stars span:nth-child(9) { left: 10%; top: 84%; } .booklet-stars span:nth-child(10) { left: 88%; top: 82%; }
+.booklet-stars span:nth-child(11) { left: 38%; top: 8%; } .booklet-stars span:nth-child(12) { left: 60%; top: 90%; }
+.booklet-stars span:nth-child(13) { left: 32%; top: 90%; font-size: 7pt; } .booklet-stars span:nth-child(14) { left: 64%; top: 6%; font-size: 7pt; }
+.booklet-seal { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1.2pt solid #9b7442; background: radial-gradient(circle at 38% 35%, #fff4c9, #e8c46a 55%, #c99a3a); box-shadow: 0 0 0 1.6mm #f6e6c4, 0 0 0 2.2mm #b8913f; }
+.booklet-a5 .booklet-seal { width: 28mm; }
+.booklet-a6 .booklet-seal { width: 19mm; }
+.booklet-seal-star { color: #fffbe8; font-size: 2.2em; text-shadow: 0 0 2mm #a87a20; }
+.booklet-seal-ring { position: absolute; bottom: -5.5mm; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: .4mm 3mm; border-radius: 1mm; background: #8c2f2b; color: #fff3d6; font-size: .7em; letter-spacing: .08em; }
+.booklet-award { margin-top: 6mm; }
+.booklet-award p { margin: 0; }
+.booklet-award-small { font-size: .8em; font-style: italic; color: #7a5a35; }
+.booklet-award-title { margin: 1mm 0 5mm !important; font-weight: 600; color: #5a3a1c; }
+.booklet-a5 .booklet-award-title { font-size: 13pt; }
+.booklet-name-line { width: 75%; margin: 0 auto 1mm !important; border-bottom: 1pt solid #7a5a35; height: 7mm; }
+.booklet-back .booklet-signature { margin-top: 2mm; text-align: center; font-size: .85em; }
 
 @media print {
   body.booklet-window { background: none; }
   .booklet-controls, .booklet-sheet-label { display: none; }
   .booklet-sheets { display: block; padding: 0; }
   .booklet-sheet { box-shadow: none; break-after: page; page-break-after: always; }
-  .booklet-sheet::after { display: none; }
+  .booklet-half::after { display: none; }
   .booklet-sheet:last-child { break-after: auto; page-break-after: auto; }
 }
