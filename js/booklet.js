@@ -5,11 +5,15 @@ import { finaleConfig } from './data.js';
 
 export const bookletTitle = 'Das Buch der entdeckten Wesen';
 // a5: großes Heft, je Wesen eine Doppelseite, A4 quer. a6: kleines Heft, je Wesen eine Seite, zwei gleiche Hefte pro A4 hoch.
+// read: A5-Seiten der Reihe nach als PDF für zu Hause.
 export const bookletFormats = {
   a5: { label: 'Großes Heft (A5)', fontSizes: [12, 11.5, 11, 10.5, 10], tocLines: 22, minFont: 10, perPrint: 1,
     print: 'DIN A4 quer · beidseitig · an der kurzen Kante spiegeln · Ränder „Keine“ · Skalierung 100 %' },
   a6: { label: 'Kleines Heft (A6, spart Papier)', fontSizes: [10.5, 10, 9.5, 9], tocLines: 13, minFont: 9, perPrint: 2,
-    print: 'DIN A4 hoch · beidseitig · an der langen Kante spiegeln · Ränder „Keine“ · Skalierung 100 %' }
+    print: 'DIN A4 hoch · beidseitig · an der langen Kante spiegeln · Ränder „Keine“ · Skalierung 100 %' },
+  // Zum Verschicken an Eltern: A5-Seiten in Lesereihenfolge, ohne Ausschießen und Falten; zu Hause genügt einseitiger Druck.
+  read: { label: 'Für Eltern (PDF, Seiten der Reihe nach)', layout: 'a5', inOrder: true, fontSizes: [12, 11.5, 11, 10.5, 10], tocLines: 22, minFont: 10, perPrint: 1,
+    print: 'Ziel „Als PDF speichern“ · Papierformat A5 · Ränder „Keine“ · Skalierung 100 %. Zu Hause auf A4 mit „An Seite anpassen“ drucken, einseitig genügt.' }
 };
 
 // Falzheft: Bogen i trägt vorne n−2i | 1+2i und hinten 2+2i | n−1−2i (Seitenzahlen ab 1, n durch 4 teilbar).
@@ -28,6 +32,8 @@ const appBase = new URL('../', import.meta.url).href;
 export function renderBooklet(root, entries, { version = 'revised', format = 'a5', assetBase = appBase } = {}) {
   const doc = root.ownerDocument;
   const settings = bookletFormats[format];
+  // Seitengestaltung (a5 oder a6); das Eltern-PDF nutzt die A5-Gestaltung ohne Ausschießen.
+  const layout = settings.layout || format;
   const el = (tag, text = '', className = '') => {
     const node = doc.createElement(tag);
     if (text) node.textContent = text;
@@ -35,7 +41,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     return node;
   };
   const image = (src, alt = '') => { const img = el('img'); img.src = src; img.alt = alt; return img; };
-  const measure = el('div', '', `booklet-measure booklet-${format}`);
+  const measure = el('div', '', `booklet-measure booklet-${layout}`);
   root.append(measure);
   const pages = [];
   function page(kind) {
@@ -80,7 +86,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     let rest = data.description.slice(first.end);
     box.textContent = first.text;
     while (rest) {
-      if (format === 'a5') notesPage();
+      if (layout === 'a5') notesPage();
       const more = page('words');
       more.append(el('h2', `${entry.name} (Fortsetzung)`));
       const next = el('p', '', 'booklet-text');
@@ -97,7 +103,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     if (!fits(box)) return;
     box.classList.add('booklet-text-fitted');
     const area = lines(words, 'Eigene Beobachtungen');
-    if (area.clientHeight < (format === 'a5' ? 95 : 60)) area.remove();
+    if (area.clientHeight < (layout === 'a5' ? 95 : 60)) area.remove();
   }
 
   const cover = page('cover');
@@ -115,7 +121,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     return list;
   });
   // A5: Jedes Wesen beginnt links auf einer geraden Seite, damit Bild und Text im Heft nebeneinanderstehen.
-  if (format === 'a5' && (pages.length + 1) % 2) notesPage();
+  if (layout === 'a5' && (pages.length + 1) % 2) notesPage();
 
   const contents = [];
   entries.forEach(entry => {
@@ -126,7 +132,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     if (picture) frame.append(image(picture));
     else frame.append(el('p', 'Hier fehlt noch ein Bild.', 'booklet-muted'));
     let words;
-    if (format === 'a5') {
+    if (layout === 'a5') {
       page('art').append(frame, el('h2', entry.name));
       words = page('words');
       words.append(el('h2', entry.name));
@@ -135,7 +141,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
       words.append(frame, el('h2', entry.name));
     }
     if (entry.researcher) words.append(el('p', `Entdeckt von ${entry.researcher}`, 'booklet-credit'));
-    fitText(words, entry, data, format === 'a6' ? frame : null);
+    fitText(words, entry, data, layout === 'a6' ? frame : null);
     fillRest(words);
   });
   contents.forEach(([name, number], index) => {
@@ -145,7 +151,7 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
   });
   if (!entries.length) tocLists[0].append(el('li', 'Noch keine sichtbaren Einträge.'));
 
-  for (let i = fillerCount(pages.length); i > 0; i--) {
+  for (let i = settings.inOrder ? 0 : fillerCount(pages.length); i > 0; i--) {
     const blank = page('blank');
     blank.append(el('h2', 'Platz für neue Entdeckungen'), el('div', '', 'booklet-picture booklet-empty'));
     lines(blank);
@@ -164,7 +170,17 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
     node.dataset.page = index + 1;
     if (index && index < pages.length - 1) node.append(el('span', String(index + 1), 'booklet-number'));
   });
-  const sheets = el('div', '', `booklet-sheets booklet-${format}`);
+  const sheets = el('div', '', `booklet-sheets booklet-${layout} booklet-${format}`);
+  if (settings.inOrder) {
+    pages.forEach((node, index) => {
+      const single = el('div', '', 'booklet-sheet');
+      single.dataset.sheet = String(index + 1);
+      single.append(el('p', `Seite ${index + 1}`, 'booklet-sheet-label'), node);
+      sheets.append(single);
+    });
+    measure.replaceWith(sheets);
+    return { pageCount: pages.length, sheets };
+  }
   imposition(pages.length).forEach((sheet, index) => {
     for (const side of ['front', 'back']) {
       const node = el('div', '', 'booklet-sheet');
@@ -187,8 +203,19 @@ function foldGuide(doc, format) {
   const details = doc.createElement('details');
   details.className = 'booklet-guide';
   const summary = doc.createElement('summary');
-  summary.textContent = 'Faltanleitung: So wird daraus ein Heft';
+  summary.textContent = format === 'read' ? 'So geht das PDF an die Eltern' : 'Faltanleitung: So wird daraus ein Heft';
   const list = doc.createElement('ol');
+  if (format === 'read') {
+    [
+      '„Drucken oder als PDF speichern“ anklicken, als Ziel „Als PDF speichern“ und Papierformat A5 wählen, speichern.',
+      'Die PDF-Datei an die Eltern schicken (z. B. über den Schul-Messenger). Auf Handy, Tablet oder Computer lässt sie sich wie ein Buch lesen.',
+      'Zu Hause: einfach ausdrucken, einseitig genügt. Auf A4 mit „An Seite anpassen“ drucken.',
+      'Die Blätter der Reihe nach links heften oder in einen Schnellhefter legen – kein Falten nötig.'
+    ].forEach(step => { const item = doc.createElement('li'); item.textContent = step; list.append(item); });
+    details.append(summary, list);
+    details.open = true;
+    return details;
+  }
   const steps = format === 'a5' ? [
     'Drucken mit den Einstellungen oben. Jeder Bogen ist ein A4-Blatt mit zwei Heftseiten auf jeder Seite.',
     'Jeden Bogen einzeln in der Mitte falten, sodass die Vorderseite (in der Vorschau „Vorderseite“) außen liegt.',
@@ -246,6 +273,8 @@ export async function openBooklet(classroom) {
   copiesLabel.append(copies);
   const paper = make('p', '', 'booklet-paper');
   function updatePaper() {
+    copiesLabel.hidden = format === 'read';
+    if (format === 'read') { paper.textContent = `Ein PDF mit ${pageCount} Seiten für alle Familien – in der Schule wird nichts gedruckt.`; return; }
     const count = Math.max(1, Math.min(200, Number(copies.value) || 1));
     const prints = Math.ceil(count / bookletFormats[format].perPrint);
     paper.textContent = `${count} Hefte: ${prints}× drucken · zusammen ${sheetsNeeded(pageCount, count, format)} A4-Blätter beidseitig. Tipp: Schwarzweiß-Druck spart Farbe, die Bilder bleiben erkennbar.`;
@@ -253,8 +282,8 @@ export async function openBooklet(classroom) {
   function draw() {
     area.replaceChildren();
     ({ pageCount } = renderBooklet(area, entries, { version, format }));
-    status.textContent = `${entries.length} Wesen · ${pageCount} Heftseiten · ${pageCount / 4} A4-Blätter je Druck${format === 'a6' ? ' (ergibt 2 Hefte)' : ''}`;
-    settingsLine.textContent = `Druckeinstellungen: ${bookletFormats[format].print}`;
+    status.textContent = format === 'read' ? `${entries.length} Wesen · ${pageCount} Seiten A5 in Lesereihenfolge` : `${entries.length} Wesen · ${pageCount} Heftseiten · ${pageCount / 4} A4-Blätter je Druck${format === 'a6' ? ' (ergibt 2 Hefte)' : ''}`;
+    settingsLine.textContent = `${format === 'read' ? 'Speichern' : 'Druckeinstellungen'}: ${bookletFormats[format].print}`;
     guideSlot.replaceChildren(foldGuide(doc, format));
     updatePaper();
   }

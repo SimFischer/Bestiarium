@@ -107,6 +107,22 @@ await test('Fassung: überarbeitet als Voreinstellung, erste Fassung wählbar', 
   render([both], { version: 'first' });
   assert(sandbox.querySelector('.booklet-text').textContent === 'Erste Fassung.', 'Erste Fassung');
 });
+await test('Eltern-PDF: A5-Seiten der Reihe nach, ohne Ausschießen und Auffüllseiten', () => {
+  const entries = [entry('ENTWICKLUNGSBEISPIEL Eins', 'Kurzer Text.'), entry('ENTWICKLUNGSBEISPIEL Zwei', 'Noch ein Text.')];
+  const { pageCount } = render(entries, { format: 'read' });
+  const sheets = [...sandbox.querySelectorAll('.booklet-sheet')];
+  assert(sheets.length === pageCount, 'Nicht eine Seite je Druckseite');
+  sheets.forEach((sheet, index) => {
+    const pages = sheet.querySelectorAll('.booklet-page');
+    assert(pages.length === 1 && Number(pages[0].dataset.page) === index + 1, `Reihenfolge bei Seite ${index + 1}`);
+    const box = sheet.getBoundingClientRect(), page = pages[0].getBoundingClientRect();
+    assert(Math.abs(box.height / box.width - 210 / 148) < .01 && Math.abs(page.width - box.width) < 1, 'Kein A5 hoch');
+  });
+  assert(!sandbox.querySelector('.booklet-blank'), 'Auffüllseiten im Eltern-PDF');
+  assert(sheets[0].querySelector('.booklet-cover') && sheets.at(-1).querySelector('.booklet-back'), 'Umschlag vorne, Ernennung hinten');
+  const art = sandbox.querySelector('.booklet-art');
+  assert(art.dataset.page % 2 === 0 && sandbox.querySelector(`[data-page="${Number(art.dataset.page) + 1}"]`).classList.contains('booklet-words'), 'Bild und Text nicht nebeneinander');
+});
 sandbox.replaceChildren();
 results.textContent += `\n\n${passed} bestanden, ${failed} fehlgeschlagen.`;
 document.title = `${failed ? 'FEHLER' : 'OK'} – ${passed} Hefttests`;

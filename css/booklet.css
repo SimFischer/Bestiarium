@@ -2,6 +2,7 @@
 @page { margin: 0; }
 @page a5sheet { size: A4 landscape; margin: 0; }
 @page a6sheet { size: A4 portrait; margin: 0; }
+@page a5page { size: A5 portrait; margin: 0; }
 * { box-sizing: border-box; }
 body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-family: Georgia, 'Palatino Linotype', serif; }
 .booklet-controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; max-height: 55vh; overflow: auto; padding: .8rem 1.2rem; background: #f5e4c5; border-bottom: 2px solid #b78c4f; font-family: system-ui, sans-serif; }
@@ -34,6 +35,9 @@ body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-famil
 .booklet-a5 .booklet-page::before { inset: 7mm; }
 .booklet-a6 .booklet-page { width: 105mm; height: 148.5mm; padding: 10mm 9mm 11mm; font-size: 9.5pt; }
 .booklet-a6 .booklet-page::before { inset: 4.5mm; border-width: 1.2pt; border-radius: 2mm; }
+/* Eltern-PDF: jede A5-Seite ist eine eigene Druckseite (148 mm, damit nichts auf eine Zusatzseite rutscht). */
+.booklet-read .booklet-sheet { width: 148mm; height: 210mm; page: a5page; }
+.booklet-read .booklet-page { width: 148mm; }
 .booklet-page h1, .booklet-page h2 { margin: 0 0 3mm; color: #5a3a1c; font-weight: 600; text-align: center; }
 .booklet-a5 h2 { font-size: 16pt; }
 .booklet-a6 h2 { font-size: 12pt; margin-bottom: 2mm; }
