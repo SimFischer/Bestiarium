@@ -160,9 +160,9 @@ export function renderBooklet(root, entries, { version = 'revised', format = 'a5
   const stars = el('div', '', 'booklet-stars');
   stars.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 14; i++) stars.append(el('span', i % 3 ? '✦' : '✧'));
-  // Wachssiegel: Perlrand, Ringschrift, aufgeschlagenes Buch, Bänder darunter (feste Grafik, keine Nutzerdaten).
+  // Siegel des Bestiariums: Wachssiegel mit Buch, Geweih und Lorbeer (Bild).
   const seal = el('div', '', 'booklet-seal');
-  seal.innerHTML = '<svg viewBox="0 0 120 140" aria-hidden="true"><defs><radialGradient id="booklet-seal-gold" cx=".38" cy=".35"><stop offset="0" stop-color="#fff2c4"/><stop offset=".6" stop-color="#e2b955"/><stop offset="1" stop-color="#b8862c"/></radialGradient><path id="booklet-seal-ring" d="M60 60m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0"/></defs><path d="M47 92 34 138l11-9 7 9 6-44Z M73 92l13 46-11-9-7 9-6-44Z" fill="#8c2f2b"/><circle cx="60" cy="60" r="52" fill="url(#booklet-seal-gold)" stroke="#c99a3a" stroke-width="7" stroke-dasharray="3.5 2.6" stroke-linecap="round"/><circle cx="60" cy="60" r="47" fill="none" stroke="#8a6320" stroke-width="1"/><circle cx="60" cy="60" r="33" fill="none" stroke="#8a6320" stroke-width="1"/><text font-size="8.4" letter-spacing="1.2" fill="#6b4a1c" font-family="Georgia, serif"><textPath href="#booklet-seal-ring">SIEGEL DES BESTIARIUMS ✦ FEDERHAIN ✦</textPath></text><path d="M60 53c-7-5-15-5-21-2v20c6-3 14-3 21 2Zm0 0c7-5 15-5 21-2v20c-6-3-14-3-21 2Z" fill="#fff6dc" stroke="#8a6320" stroke-width="1.2"/><path d="M60 53v20" stroke="#8a6320" stroke-width="1"/><text x="60" y="46" text-anchor="middle" font-size="9" fill="#fff8e1">✦</text></svg>';
+  seal.append(image(new URL('assets/story/bestiarium-seal.webp', assetBase).href, 'Siegel des Bestiariums'));
   const award = el('div', '', 'booklet-award');
   award.append(el('p', 'Hiermit wird ernannt zur', 'booklet-award-small'), el('p', 'Ehrenforscherin / zum Ehrenforscher des Bestiariums', 'booklet-award-title'), el('p', '', 'booklet-name-line'), el('p', 'Name', 'booklet-award-small'));
   back.append(stars, image(new URL(finaleConfig.images.rider, assetBase).href), seal, award, el('p', 'Prof. Elian Federhain · Vidi', 'booklet-signature'));

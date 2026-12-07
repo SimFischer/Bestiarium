@@ -92,7 +92,7 @@ body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-famil
 /* Rückseite: Ernennung mit goldenem Siegel und der Goldflocke – hell gehalten, damit der Druck wenig Farbe braucht. */
 .booklet-back { align-items: center; justify-content: center; gap: 2.5mm; text-align: center; background: radial-gradient(ellipse at center 40%, #fffaf0, #f6e6c4 65%, #ecd5a3); }
 .booklet-back::before { border-width: 3pt; border-color: #b8913f; }
-.booklet-back img { width: 58%; max-height: 30%; object-fit: contain; filter: drop-shadow(0 0 2.5mm #ffd97a); }
+.booklet-back > img { width: 58%; max-height: 30%; object-fit: contain; filter: drop-shadow(0 0 2.5mm #ffd97a); }
 .booklet-stars { position: absolute; inset: 0; pointer-events: none; }
 .booklet-stars span { position: absolute; color: #c9a03f; font-size: 9pt; opacity: .75; }
 .booklet-stars span:nth-child(1) { left: 14%; top: 12%; } .booklet-stars span:nth-child(2) { left: 80%; top: 10%; font-size: 12pt; }
@@ -102,9 +102,9 @@ body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-famil
 .booklet-stars span:nth-child(9) { left: 10%; top: 84%; } .booklet-stars span:nth-child(10) { left: 88%; top: 82%; }
 .booklet-stars span:nth-child(11) { left: 38%; top: 8%; } .booklet-stars span:nth-child(12) { left: 60%; top: 90%; }
 .booklet-stars span:nth-child(13) { left: 32%; top: 90%; font-size: 7pt; } .booklet-stars span:nth-child(14) { left: 64%; top: 6%; font-size: 7pt; }
-.booklet-seal svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 .6mm .8mm #7a5a2a55); }
-.booklet-a5 .booklet-seal { width: 30mm; }
-.booklet-a6 .booklet-seal { width: 21mm; }
+.booklet-seal img { display: block; width: 100%; height: auto; filter: drop-shadow(0 .6mm .8mm #7a5a2a55); }
+.booklet-a5 .booklet-seal { width: 34mm; }
+.booklet-a6 .booklet-seal { width: 24mm; }
 .booklet-award { margin-top: 1mm; }
 .booklet-award p { margin: 0; }
 .booklet-award-small { font-size: .8em; font-style: italic; color: #7a5a35; }
