@@ -102,12 +102,10 @@ body.booklet-window { margin: 0; background: #3b2f24; color: #3d2a17; font-famil
 .booklet-stars span:nth-child(9) { left: 10%; top: 84%; } .booklet-stars span:nth-child(10) { left: 88%; top: 82%; }
 .booklet-stars span:nth-child(11) { left: 38%; top: 8%; } .booklet-stars span:nth-child(12) { left: 60%; top: 90%; }
 .booklet-stars span:nth-child(13) { left: 32%; top: 90%; font-size: 7pt; } .booklet-stars span:nth-child(14) { left: 64%; top: 6%; font-size: 7pt; }
-.booklet-seal { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1.2pt solid #9b7442; background: radial-gradient(circle at 38% 35%, #fff4c9, #e8c46a 55%, #c99a3a); box-shadow: 0 0 0 1.6mm #f6e6c4, 0 0 0 2.2mm #b8913f; }
-.booklet-a5 .booklet-seal { width: 28mm; }
-.booklet-a6 .booklet-seal { width: 19mm; }
-.booklet-seal-star { color: #fffbe8; font-size: 2.2em; text-shadow: 0 0 2mm #a87a20; }
-.booklet-seal-ring { position: absolute; bottom: -5.5mm; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: .4mm 3mm; border-radius: 1mm; background: #8c2f2b; color: #fff3d6; font-size: .7em; letter-spacing: .08em; }
-.booklet-award { margin-top: 6mm; }
+.booklet-seal svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 .6mm .8mm #7a5a2a55); }
+.booklet-a5 .booklet-seal { width: 30mm; }
+.booklet-a6 .booklet-seal { width: 21mm; }
+.booklet-award { margin-top: 1mm; }
 .booklet-award p { margin: 0; }
 .booklet-award-small { font-size: .8em; font-style: italic; color: #7a5a35; }
 .booklet-award-title { margin: 1mm 0 5mm !important; font-weight: 600; color: #5a3a1c; }
